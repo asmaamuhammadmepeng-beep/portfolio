@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asmaa Hasan portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--card:#121920;--card2:#18212a;--line:#222d37;--ink:#eef3f6;--mute:#93a3b0;
+--mint:#8ef5dc;--cyan:#5fd0f3;--grad:linear-gradient(135deg,#9af7df,#62d2f4)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(900px 500px at 85% -10%,#12333a 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,#101f2b 0,transparent 60%)}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.page{max-width:1240px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.grad{background:var(--grad);color:#06231f;border:0}
+.mute{color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px}
+.btn.p{background:var(--grad);color:#06231f}
+.btn.s{background:var(--card2);border:1px solid var(--line)}
+.btn:focus-visible,nav a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.arrow{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);flex:none}
+
+nav{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:12px;background:rgba(18,25,32,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 10px;margin-bottom:22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;margin-right:auto;white-space:nowrap}
+.logo i{width:34px;height:34px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-style:normal;color:#06231f;font-size:14px}
+nav .scroll{display:flex;gap:4px;overflow-x:auto}
+nav .scroll a{flex:none;text-decoration:none;padding:9px 14px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--mute)}
+nav .scroll a:hover{background:var(--card2);color:var(--ink)}
+@media(max-width:620px){.logo span{display:none}}
+
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+
+.bento{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.hero{padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.hero .top{padding:24px 24px 6px;display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:clamp(40px,6vw,64px);letter-spacing:-.02em}
+.hero .role{font-size:clamp(17px,2vw,21px);font-weight:600;color:var(--mint)}
+.hero .intro{color:#c3d0d9;max-width:56ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ahu .pt{animation:pt 4s linear infinite;fill:#ffb86b}
+@keyframes pt{0%{transform:translateX(0);fill:#ffb86b;opacity:0}8%{opacity:1}38%{fill:#ffb86b}52%{fill:#8ef5dc}94%{opacity:1}100%{transform:translateX(413px);fill:#5fd0f3;opacity:0}}
+.ahu .pd{fill:#5fd0f3;animation:pd 2.6s linear infinite}
+@keyframes pd{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(54px);opacity:0}}
+.ahu .fan{transform-box:fill-box;transform-origin:center;animation:sp 1.1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ahu .pt,.ahu .pd,.ahu .fan{animation:none}.ahu .pd{opacity:1}.ahu .pt{opacity:.9}}
+.hero svg{display:block;width:100%;height:auto;margin-top:12px}
+.side{display:grid;gap:16px;grid-template-rows:auto 1fr}.side>.card:last-child{display:flex;flex-direction:column;justify-content:center}
+.now{display:flex;flex-direction:column;gap:14px}
+.now .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.now .badge{width:44px;height:44px;border-radius:50%;background:#06231f;color:var(--mint);display:grid;place-items:center;font-weight:800}
+.now h3{font-size:24px}
+.now .tagw{background:rgba(6,35,31,.12);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700}
+.now .bar{height:34px;border-radius:12px;background:repeating-linear-gradient(90deg,#06231f 0 3px,transparent 3px 7px);opacity:.85}
+.now .trk{padding:4px 8px 0}
+.now .tl2{position:relative;height:16px}
+.now .tl2::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(6,35,31,.25),#06231f)}
+.now .tl2 i{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#bff8ec;border:3px solid #06231f}
+.now .tl2 i.on{top:-2px;width:20px;height:20px;margin-left:-10px;background:#06231f;border-color:#fff;box-shadow:0 0 0 4px rgba(6,35,31,.18)}
+.now .yr{position:relative;height:20px;margin-top:6px;font-size:13px;font-weight:700;opacity:.75}
+.now .yr span{position:absolute;transform:translateX(-50%)}
+.now .yr span:first-child{transform:none;margin-left:-8px}.now .yr span:last-child{transform:translateX(-100%);margin-left:8px}
+.now .meta{display:flex;justify-content:space-between;gap:10px}
+.now .meta b{display:block;font-size:24px}
+.now .meta span{font-size:13px;font-weight:600;opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.ring{width:84px;height:84px;margin:0 auto 8px;display:block}
+.stats b{display:block;font-size:14.5px}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:880px){.bento{grid-template-columns:1fr}}
+
+section{margin-top:44px}
+.exp{display:flex;flex-direction:column;gap:14px;padding:clamp(26px,4vw,52px)}
+.exp h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.01em;margin-bottom:12px}
+.eg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
+.eg>div{border-top:1px solid var(--line);padding:24px 0 26px;display:flex;flex-direction:column;gap:10px}
+.eg .n{color:var(--mint);font-size:13.5px;font-weight:700}
+.eg h3{font-size:21px}
+.eg p{color:#b5c3cc;max-width:52ch}
+@media(max-width:700px){.eg{grid-template-columns:1fr}}
+
+
+.routec{padding:26px 22px 22px;margin-bottom:16px;background:radial-gradient(500px 220px at 100% 0,#12333a 0,transparent 70%),var(--card)}
+.route{padding:6px 0 4px}
+.rin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.rin::before{content:"";position:absolute;left:10%;right:10%;top:29px;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffb86b,#f7d58f 30%,#8ef5dc 70%,#62d2f4)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;text-decoration:none;padding:0 4px;border-radius:14px}
+.st .sl{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 5px var(--card);margin-bottom:8px}
+.st .sl img{width:50px;height:50px;object-fit:contain}
+.st:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+.st b{font-size:14px;line-height:1.25}
+.st .sy{font-size:13px;font-weight:700;color:var(--mint)}
+.st:first-child .sy{color:#ffb86b}
+.st .sr{font-size:13px;color:var(--mute);line-height:1.35;max-width:20ch}
+.st.cur .sl{box-shadow:0 0 0 5px var(--card),0 0 0 8px var(--mint)}
+.st.cur b::after{content:"Now";display:inline-block;margin-left:6px;background:var(--grad);color:#06231f;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:2px}
+@media(max-width:600px){.rin{grid-template-columns:1fr;gap:14px}.rin::before{left:28px;right:auto;top:20px;bottom:20px;width:5px;height:auto;background:linear-gradient(180deg,#ffb86b,#f7d58f 30%,#8ef5dc 70%,#62d2f4)}
+.st{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:14px;text-align:left;align-items:center;justify-items:start;padding:0}.st .sl{grid-row:span 3;margin:0}.st .sr{max-width:none}}
+.st.sel .sl{box-shadow:0 0 0 5px var(--card),0 0 0 8px var(--cyan)}
+.st.sel b{color:var(--mint)}
+.st{cursor:pointer}
+.list[hidden],.job[hidden]{display:none}
+.job.flash{animation:fl2 1.6s ease-out}
+@keyframes fl2{0%{background:rgba(142,245,220,.18)}100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.job.flash{animation:none}}
+.list{padding:6px 0}
+.job{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:18px 22px;border-top:1px solid var(--line)}
+.job:first-child{border-top:0}
+.job .ic{width:44px;height:44px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--cyan)}
+.job.cur .ic{background:var(--grad);color:#06231f;border:0}
+.job .ic.lg{background:#fff;border:0;overflow:hidden;padding:0}
+.job .ic.lg img{display:block;width:100%;height:100%;object-fit:contain}
+.job.cur .ic.lg{box-shadow:0 0 0 2px var(--mint)}
+.job .co{color:var(--mute);font-weight:600;margin:2px 0 8px}
+.job ul{margin:0;padding-left:18px;color:#c3d0d9;font-size:15px}
+.job li{margin-bottom:3px}
+.job .r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.st-cur{color:var(--mint)}
+.st-done .dot{background:var(--cyan)}
+@media(max-width:640px){.job{grid-template-columns:44px minmax(0,1fr)}.job .r{grid-column:2;grid-row:1;flex-direction:row;align-items:center;flex-wrap:wrap}.job>div:nth-child(2){grid-column:1/-1}}
+
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:1fr}}
+.tool{display:flex;flex-direction:column;gap:12px}
+.tool .art{border-radius:16px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.tool .art{padding:0;cursor:zoom-in;position:relative;font:inherit;color:inherit}
+.tool .art img{display:block;width:100%;height:auto;aspect-ratio:1400/752;object-fit:cover;object-position:top left}
+.tool .art .zoom{position:absolute;right:10px;bottom:10px;background:rgba(10,14,19,.82);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.tool .art:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:12px;max-width:min(96vw,1400px);width:100%}
+dialog::backdrop{background:rgba(4,7,10,.82)}
+dialog img{display:block;width:100%;height:auto;border-radius:10px}
+dialog .dh{display:flex;justify-content:flex-end;margin-bottom:8px}
+.tool .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tool p{color:#c3d0d9}
+.tool ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.note{font-size:13.5px;color:var(--mute);margin-top:14px}
+
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.g2 h3{margin-bottom:14px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 13px;font-size:14px}
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.std div{border-radius:14px;padding:12px 14px;background:var(--card2);border:1px solid var(--line)}
+.std b{display:block;font-size:19px;color:var(--mint)}
+.std span{font-size:13px;color:var(--mute)}
+.edu{display:flex;gap:16px;align-items:center}
+.edu .ic{width:56px;height:56px;border-radius:16px;background:var(--grad);flex:none;display:grid;place-items:center}
+
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,4.5vw,56px)}
+@media(max-width:760px){.contact{grid-template-columns:1fr}}
+.contact .cl{display:flex;flex-direction:column;gap:14px}
+.contact .lbl{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(6,35,31,.1);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;color:#06231f}
+.contact .lbl .dot{background:#06231f}
+.contact h2{color:#06231f;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.02em}
+.contact p{font-weight:600;color:#0d3a33;max-width:46ch;font-size:16.5px}
+.contact .cr{display:flex;flex-direction:column;gap:18px}
+.contact .mail{font-size:clamp(17px,2vw,22px);font-weight:700;color:#06231f;text-decoration:none;overflow-wrap:anywhere;border-bottom:2px solid rgba(6,35,31,.25);padding-bottom:10px;align-self:flex-start}
+.contact .mail:hover{border-color:#06231f}
+@media(max-width:480px){.contact .mail{font-size:15.5px}}
+.contact .mail:focus-visible,.contact .btn:focus-visible{outline:2px solid #06231f;outline-offset:3px}
+.contact .cb{display:flex;flex-wrap:wrap;gap:10px}
+.contact .btn.p{background:#06231f;color:var(--mint)}
+.contact .btn.s{background:transparent;border:1.5px solid rgba(6,35,31,.45);color:#06231f}
+.contact .btn.s:hover{background:rgba(255,255,255,.3)}
+.feat{display:flex;align-items:center;gap:18px;flex-wrap:wrap;text-decoration:none;background:linear-gradient(120deg,#13262b,#121920 60%)}
+.feat:hover{border-color:#2f5a5c}.feat:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.feat .star{width:56px;height:56px;border-radius:16px;background:var(--grad);display:grid;place-items:center;flex:none}
+.feat .ft{display:flex;flex-direction:column;gap:6px;flex:1 1 260px}
+.feat h3{font-size:22px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--mute);font-size:13.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav>
+  <div class="logo"><i>AH</i><span>Asmaa Hasan</span></div>
+  <div class="scroll">
+    <a href="#expertise">Expertise</a>
+    <a href="#path">Career</a>
+    <a href="#tools">Software</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="bento">
+  <div class="card hero">
+    <div class="top">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill"><span class="dot"></span>MENA &amp; US</span>
+        <span class="pill">Arabic &amp; English</span>
+      </div>
+      <h1>Asmaa Hasan</h1>
+      <div class="role">Sr. HVAC Application Engineer</div>
+      <p class="intro">I help sales, engineering and customers pick the right HVAC solution, and I build the tools that make that faster. Six-plus years across design, application engineering and product management for unitary products, AHUs and VRF systems across the MENA region and the US.</p>
+      <div class="cta">
+        <a class="btn s" href="#expertise">Experience</a>
+        <a class="btn p" href="#tools">My softwares</a>
+        <a class="btn s" href="#skills">Skills</a>
+        <a class="btn p" href="https://www.linkedin.com/in/asmaa-hasan-587b55196" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+    <svg class="ahu" viewBox="0 0 650 270" role="img" aria-label="Cutaway of an air handling unit: hot outdoor air at 46 °C enters through the intake, passes the filter and cooling coil, turns cool, and the fan supplies 13 °C air through a duct into a building">
+      <defs>
+        <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd2a8"/><stop offset=".45" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb86b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="top" x1="0" x2="1"><stop offset="0" stop-color="#2a3843"/><stop offset="1" stop-color="#22303a"/></linearGradient>
+        <linearGradient id="bl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1c2b35"/><stop offset="1" stop-color="#121920"/></linearGradient>
+      </defs>
+      <g font-family="Manrope, system-ui, sans-serif">
+      <circle cx="62" cy="62" r="58" fill="url(#sun)"/><circle cx="62" cy="62" r="16" fill="#ffcf9e"/>
+      <g fill="none" stroke="#ffb86b" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M24 128 q8 -6 16 0 t16 0 t16 0 t16 0"/><path d="M30 176 q8 -6 16 0 t16 0 t16 0 t16 0"/></g>
+      <text x="22" y="156" font-size="22" font-weight="800" fill="#ffb86b">46 °C</text>
+      <rect x="0" y="212" width="650" height="58" fill="#0e151b"/><rect x="0" y="212" width="650" height="3" fill="#24343f"/>
+      <path d="M150 212 L560 212 L590 224 L180 224Z" fill="#05090c" opacity=".7"/>
+      <!-- building -->
+      <rect x="588" y="56" width="62" height="156" fill="url(#bl)"/><rect x="588" y="56" width="62" height="4" fill="#2c3d48"/><rect x="598" y="72" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="598" y="92" width="9" height="11" rx="1.5" fill="#1c2b35" opacity=".85"/><rect x="598" y="112" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="598" y="132" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="598" y="152" width="9" height="11" rx="1.5" fill="#1c2b35" opacity=".85"/><rect x="598" y="172" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="598" y="192" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="614" y="72" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="614" y="92" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="614" y="112" width="9" height="11" rx="1.5" fill="#1c2b35" opacity=".85"/><rect x="614" y="132" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="614" y="152" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/><rect x="614" y="172" width="9" height="11" rx="1.5" fill="#1c2b35" opacity=".85"/><rect x="614" y="192" width="9" height="11" rx="1.5" fill="#8ef5dc" opacity=".85"/>
+      <!-- duct -->
+      <path d="M530 108 H590 V142 H530Z" fill="#9fb2bb"/><path d="M530 108 H590" stroke="#e7eef2" stroke-width="2"/>
+      <rect x="532" y="112" width="56" height="26" fill="#0d151b"/><circle class="pd" cx="532" cy="116" r="3" style="animation-delay:0.00s"/><circle class="pd" cx="532" cy="124" r="3" style="animation-delay:-0.32s"/><circle class="pd" cx="532" cy="132" r="3" style="animation-delay:-0.64s"/><circle class="pd" cx="532" cy="120" r="3" style="animation-delay:-0.96s"/><circle class="pd" cx="532" cy="128" r="3" style="animation-delay:-1.28s"/><circle class="pd" cx="532" cy="136" r="3" style="animation-delay:-1.60s"/><circle class="pd" cx="532" cy="118" r="3" style="animation-delay:-1.92s"/><circle class="pd" cx="532" cy="130" r="3" style="animation-delay:-2.24s"/>
+      <text x="560" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#5fd0f3">13 °C</text>
+      <path d="M560 44 V98" stroke="#5fd0f3" stroke-width="2" stroke-dasharray="3 5"/>
+      <!-- AHU shell -->
+      <path d="M150 90 L180 70 L530 70 L500 90Z" fill="url(#top)"/>
+      <path d="M500 90 L530 70 L530 190 L500 210Z" fill="#1b252e"/>
+      <rect x="150" y="90" width="350" height="120" rx="3" fill="#0d151b" stroke="#c3d0d9" stroke-width="3"/>
+      <path d="M150 90 L180 70 L530 70" fill="none" stroke="#e7eef2" stroke-width="2"/>
+      <g stroke="#2a3843" stroke-width="3"><path d="M195 92 V208"/><path d="M255 92 V208"/><path d="M335 92 V208"/><path d="M450 92 V208"/></g>
+      <path d="M156 98 L184 108" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 110 L184 120" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 122 L184 132" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 134 L184 144" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 146 L184 156" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 158 L184 168" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 170 L184 180" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 182 L184 192" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/><path d="M156 194 L184 204" stroke="#7c8e96" stroke-width="3" stroke-linecap="round"/>
+      <path d="M210 100 L240 107 L210 114 L240 121 L210 128 L240 135 L210 142 L240 149 L210 156 L240 163 L210 170 L240 177 L210 184 L240 191 L210 198" fill="none" stroke="#bfc9cf" stroke-width="2"/>
+      <path d="M268 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M273 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M278 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M283 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M288 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M293 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M298 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M303 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M308 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M313 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M318 98 V198" stroke="#3f6a77" stroke-width="1.2"/><path d="M323 98 V198" stroke="#3f6a77" stroke-width="1.2"/><circle cx="276" cy="108" r="3.2" fill="#5fd0f3"/><circle cx="296" cy="108" r="3.2" fill="#5fd0f3"/><circle cx="316" cy="108" r="3.2" fill="#5fd0f3"/><circle cx="276" cy="128" r="3.2" fill="#5fd0f3"/><circle cx="296" cy="128" r="3.2" fill="#5fd0f3"/><circle cx="316" cy="128" r="3.2" fill="#5fd0f3"/><circle cx="276" cy="148" r="3.2" fill="#5fd0f3"/><circle cx="296" cy="148" r="3.2" fill="#5fd0f3"/><circle cx="316" cy="148" r="3.2" fill="#5fd0f3"/><circle cx="276" cy="168" r="3.2" fill="#5fd0f3"/><circle cx="296" cy="168" r="3.2" fill="#5fd0f3"/><circle cx="316" cy="168" r="3.2" fill="#5fd0f3"/><circle cx="276" cy="188" r="3.2" fill="#5fd0f3"/><circle cx="296" cy="188" r="3.2" fill="#5fd0f3"/><circle cx="316" cy="188" r="3.2" fill="#5fd0f3"/>
+      <circle cx="392" cy="148" r="44" fill="none" stroke="#2a3843" stroke-width="6"/>
+      <g class="fan"><path d="M392 148 L426.0 148.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L421.4 165.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L409.0 177.4" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L392.0 182.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L375.0 177.4" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L362.6 165.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L358.0 148.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L362.6 131.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L375.0 118.6" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L392.0 114.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L409.0 118.6" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><path d="M392 148 L421.4 131.0" stroke="#93a3b0" stroke-width="3" stroke-linecap="round"/><circle cx="392" cy="148" r="38" fill="none" stroke="#93a3b0" stroke-width="2.5"/></g>
+      <circle cx="392" cy="148" r="8" fill="#8ef5dc"/>
+      <g class="pts"><circle class="pt" cx="112" cy="142" r="3.5" style="animation-delay:-0.00s"/><circle class="pt" cx="112" cy="122" r="4" style="animation-delay:-0.25s"/><circle class="pt" cx="112" cy="172" r="3.5" style="animation-delay:-0.50s"/><circle class="pt" cx="112" cy="132" r="3" style="animation-delay:-0.75s"/><circle class="pt" cx="112" cy="122" r="3" style="animation-delay:-1.00s"/><circle class="pt" cx="112" cy="172" r="4" style="animation-delay:-1.25s"/><circle class="pt" cx="112" cy="152" r="3" style="animation-delay:-1.50s"/><circle class="pt" cx="112" cy="142" r="4" style="animation-delay:-1.75s"/><circle class="pt" cx="112" cy="190" r="3.5" style="animation-delay:-2.00s"/><circle class="pt" cx="112" cy="152" r="3" style="animation-delay:-2.25s"/><circle class="pt" cx="112" cy="122" r="3.5" style="animation-delay:-2.50s"/><circle class="pt" cx="112" cy="142" r="3" style="animation-delay:-2.75s"/><circle class="pt" cx="112" cy="152" r="3.5" style="animation-delay:-3.00s"/><circle class="pt" cx="112" cy="142" r="3" style="animation-delay:-3.25s"/><circle class="pt" cx="112" cy="152" r="3.5" style="animation-delay:-3.50s"/><circle class="pt" cx="112" cy="162" r="3" style="animation-delay:-3.75s"/></g>
+      <rect x="150" y="90" width="350" height="120" rx="3" fill="none" stroke="#c3d0d9" stroke-width="3"/>
+      <path d="M160 210 V218 M490 210 V218" stroke="#5c6c74" stroke-width="5"/>
+      <text x="172" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93a3b0">Intake</text><text x="225" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93a3b0">Filter</text><text x="295" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93a3b0">Coil</text><text x="392" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93a3b0">Fan</text><text x="475" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93a3b0">Supply</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="side">
+    <div class="card grad now">
+      <div class="row">
+        <div class="badge" style="background:#fff;overflow:hidden;border-radius:10px;width:52px;height:52px"><img src="img/logo-air2o-v2.png" alt="Air2O logo" width="52" height="52" style="display:block;width:100%;height:100%;object-fit:contain"></div>
+        <div style="margin-right:auto"><div style="font-size:13px;font-weight:700;opacity:.75">Current role</div><h3>Air2O</h3></div>
+        <span class="tagw">Since Sep 2026</span>
+      </div>
+      <div style="font-weight:700;font-size:17px">Sr. HVAC Application Engineer</div>
+      <div class="trk" role="img" aria-label="Career journey from 2019 to 2026: Engineers House, Tanta Motors, Leminar, Johnson Controls, now Air2O">
+        <div class="tl2"><i style="left:0%" title="Engineers House"></i><i style="left:4.3%" title="Tanta Motors"></i><i style="left:20%" title="Leminar"></i><i style="left:64%" title="Johnson Controls"></i><i style="left:100%" title="Air2O" class="on"></i></div><div class="yr"><span style="left:0%">2019</span><span style="left:20%">2021</span><span style="left:64%">2024</span><span style="left:100%">2026</span></div>
+      </div>
+      <div class="meta">
+        <div><span>Experience</span><b>6+ yrs</b></div>
+        <div style="text-align:right"><span>Tools built</span><b>4</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <h3>Focus areas</h3><span class="pill">5 companies</span>
+      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringg" x1="0" x2="1"><stop offset="0" stop-color="#9af7df"/><stop offset="1" stop-color="#62d2f4"/></linearGradient></defs></svg>
+      <div class="stats" id="rings"></div>
+    </div>
+  </div>
+</div>
+
+<section id="featured" style="margin-top:16px">
+  <a class="card feat" href="https://www.linkedin.com/posts/spotlight-on-gulf-professionals_spotlightongulfprofessionals-asmaahasan-hvac-activity-7485916609086402560-8DMg" target="_blank" rel="noopener">
+    <div class="star" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3l3.8 7.9 8.7 1.2-6.3 6.1 1.5 8.6L16 22.7l-7.7 4.1 1.5-8.6-6.3-6.1 8.7-1.2z" fill="#06231f"/></svg></div>
+    <div class="ft">
+      <span class="pill" style="align-self:flex-start"><span class="dot"></span>Featured</span>
+      <h3>Spotlight on Gulf Professionals</h3>
+      <p class="mute">Celebrated for my professional achievements and contributions to the HVAC industry.</p>
+    </div>
+    <span class="btn s" style="flex:none">Read the feature ↗</span>
+  </a>
+</section>
+
+<section id="expertise">
+  <div class="card exp">
+    <span class="pill" style="align-self:flex-start"><span class="dot"></span>Expertise</span>
+    <h2>HVAC Application &amp;<br>Technical Expertise</h2>
+    <div class="eg">
+      <div><span class="n">/ 01</span><h3>Application engineering</h3><p>Equipment selections, special designs and technical options for package units, split and condensing units, AHUs, VRF, CRAC and evaporative systems.</p></div>
+      <div><span class="n">/ 02</span><h3>Submittals &amp; compliance</h3><p>Engineering submittals aligned with project specifications and schedules, with compliance to SASO, ESMA, MEW, AHRI, ASHRAE and SMACNA requirements.</p></div>
+      <div><span class="n">/ 03</span><h3>Product management</h3><p>Product lifecycle and portfolio enhancements, cost-reduction initiatives, and market analysis that turns sales data into product decisions.</p></div>
+      <div><span class="n">/ 04</span><h3>Engineering automation</h3><p>Python, Excel VBA and Power Automate tools that speed up selections, pricing, submittals and project tracking across the team.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="path">
+  <div class="head"><div><h2>Career path</h2><p class="mute" style="margin-top:6px">Five companies, from HVAC design and selections to regional product management. <span style="color:var(--mint);font-weight:700">Click a company to see its details.</span></p></div></div>
+  <div class="card routec"><div class="route" aria-label="Companies I have worked for, from first to current"><div class="rin" id="route"></div></div></div>
+  <div class="card list" id="tl" hidden></div>
+</section>
+
+<section id="tools">
+  <div class="head"><div><h2>Software I built</h2><p class="mute" style="margin-top:6px">Internal tools that take repetitive engineering and sales work off people's desks.</p></div></div>
+  <div class="g3 g4" id="tg"></div>
+</section>
+
+<section id="skills">
+  <div class="head"><h2>Skills and standards</h2></div>
+  <div class="g2">
+    <div class="card"><h3>HVAC engineering software</h3><div class="pills" id="s1"></div></div>
+    <div class="card"><h3>Automation, data and business systems</h3><div class="pills" id="s2"></div></div>
+    <div class="card"><h3>Standards and certifications</h3><div class="std" id="s3"></div></div>
+    <div class="card"><h3>How I work</h3><div class="pills" id="s4"></div></div>
+    <div class="card">
+      <h3>Education</h3>
+      <div class="edu">
+        <div class="ic"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12 L16 5 L30 12 L16 19Z" fill="#06231f"/><path d="M8 15 V22 C12 26 20 26 24 22 V15 L16 19Z" fill="#06231f" opacity=".7"/></svg></div>
+        <div><b>B.Sc. Mechanical Power Engineering</b><div class="mute">Benha University, 2014 – 2019</div><div style="font-size:14.5px;color:#c3d0d9">Graduation project: water desalination, enhancement of a solar still. Grade: Excellent.</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>Languages</h3><div class="std"><div><b>Arabic</b><span>Native</span></div><div><b>English</b><span>Professional working</span></div></div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="card grad contact">
+    <div class="cl">
+      <span class="lbl"><span class="dot"></span>Let's connect</span>
+      <h2>Let's talk HVAC</h2>
+      <p>For HVAC selections, technical submittals, product management or engineering automation, get in touch by email or LinkedIn.</p>
+    </div>
+    <div class="cr">
+      <a class="mail" href="mailto:Asmaamuhammadmep.eng@gmail.com">Asmaamuhammadmep.eng@gmail.com <span aria-hidden="true">↗</span></a>
+      <div class="cb">
+        <a class="btn p" href="mailto:Asmaamuhammadmep.eng@gmail.com">Send email →</a>
+        <a class="btn s" href="https://www.linkedin.com/in/asmaa-hasan-587b55196" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog id="lb" aria-label="Screenshot"><div class="dh"><button class="btn s" type="button" id="lbx">Close ✕</button></div><img id="lbi" alt=""></dialog>
+<footer><span>© 2026 Asmaa Hasan</span><span>HVAC Application Engineering &amp; Automation</span></footer>
+</div>
+
+<script>
+{
+const jobs=[
+ {t:"Sr. HVAC Application Engineer",c:"Air2O",w:"Sep 2026 – Present",i:"A2",l:"air2o-v2",cur:1,
+  b:["Provide pre-sales support for UPG products, ensuring accurate equipment selections for a range of projects.",
+     "Prepare engineering submittals aligned with project specifications and schedules.",
+     "Work with sales teams to answer technical inquiries from contractors and consultants.",
+     "Develop automation tools that improve engineering workflows and productivity."]},
+ {t:"Regional Application Engineer, Product Management (UPG)",c:"Johnson Controls Arabia",w:"Mar 2024 – Sep 2026",i:"JC",l:"jci",
+  b:["Managed product performance, life cycle, profitability and market-share growth for the Unitary Products Group portfolio.",
+     "Supported sales and application teams with selections, special designs and technical options for package units, condensing units, split systems, AHUs and VRF.",
+     "Ran engineering-driven market analysis on Salesforce data to spot capacity demand, application trends and portfolio gaps.",
+     "Kept products compliant with SASO, ESMA, MEW and AHRI, and worked with engineering on cost reduction.",
+     "Delivered training, lifecycle cost assessments, KPI and energy analyses.",
+     "Built Python software and Excel VBA tools for automated selection, pricing and engineering workflows, plus Power Automate portals for project tracking."]},
+ {t:"HVAC Application Engineer",c:"Leminar Air Conditioning",w:"Feb 2021 – Feb 2024",i:"LA",l:"leminar-v2",
+  b:["Equipment selection, costing, quotations and technical submittals.",
+     "Technical support to sales teams to keep solutions right and compliant.",
+     "Managed project workflows in Oracle: PRs, POs, SOs, delivery tracking and e-invoicing.",
+     "Kept project financials in order and coordinated with vendors."]},
+ {t:"HVAC Design and Application Engineer",c:"Tanta Motors – Abou Freikha",w:"Jan 2020 – Jan 2021",i:"TM",l:"tanta-v2",
+  b:["Selections for AHUs, FCUs, CRAC units, ecology units and ventilation fans.",
+     "Load calculations, duct and ventilation design, pressure-drop analysis.",
+     "Technical submittals, and coordination between clients and production."]},
+ {t:"Trainee Engineer",c:"Engineers House",w:"Sep – Nov 2019",i:"EH",l:"eh-v2",
+  b:["HVAC system design to ASHRAE, SMACNA and ASTM.",
+     "Load estimation, energy modelling, shop drawings and equipment selection in AutoCAD and Revit."]}
+];
+document.getElementById('tl').innerHTML=jobs.map((j,i)=>`<div class="job${j.cur?' cur':''}" id="job-${i}"><div class="ic lg"><img src="img/logo-${j.l}.png" alt="${j.c} logo" width="44" height="44"></div>
+ <div><h3>${j.t}</h3><div class="co">${j.c}</div><ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="r"><span class="pill ${j.cur?'st-cur':'st-done'}"><span class="dot"></span>${j.cur?'Current':'Completed'}</span><span class="mute" style="font-size:14px;font-weight:600;white-space:nowrap">${j.w}</span></div></div>`).join('');
+
+const yrs=w=>{const y=w.match(/\d{4}/g)||[];const a=y[0],b=/Present/.test(w)?'now':y[y.length-1];return a===b?a:a+' – '+b};
+const route=document.getElementById('route');
+route.innerHTML=jobs.map((j,i)=>[j,i]).reverse().map(([j,i])=>`<a class="st${j.cur?' cur':''}" href="#job-${i}" data-i="${i}" role="button" aria-expanded="false" aria-controls="tl"><span class="sl"><img src="img/logo-${j.l}.png" alt="" width="56" height="56"></span><b>${j.c}</b><span class="sy">${yrs(j.w)}</span><span class="sr">${j.t}</span></a>`).join('');
+const tl=document.getElementById('tl');
+const rows=[...tl.querySelectorAll('.job')];rows.forEach(r=>r.hidden=true);
+route.addEventListener('click',e=>{const a=e.target.closest('.st');if(!a)return;e.preventDefault();
+ const open=a.getAttribute('aria-expanded')==='true';
+ route.querySelectorAll('.st').forEach(x=>{x.setAttribute('aria-expanded','false');x.classList.remove('sel')});
+ if(open){tl.hidden=true;return}
+ a.setAttribute('aria-expanded','true');a.classList.add('sel');
+ rows.forEach(r=>r.hidden=r.id!=='job-'+a.dataset.i);tl.hidden=false;
+ const r=document.getElementById('job-'+a.dataset.i);r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');
+ const y=tl.getBoundingClientRect().top;if(y>innerHeight-120)tl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+});
+const rings=[["Selection","Equipment & design"],["Product","Portfolio & market"],["Automation","Tools & workflows"]];
+const icons=[
+ `<path d="M34 46 l8 8 16-18" fill="none" stroke="#8ef5dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+ `<rect x="33" y="33" width="26" height="26" rx="6" fill="none" stroke="#8ef5dc" stroke-width="4.5"/><path d="M40 46 h12" stroke="#5fd0f3" stroke-width="4.5" stroke-linecap="round"/>`,
+ `<path d="M32 56 l10-10 6 6 13-15" fill="none" stroke="#8ef5dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`];
+document.getElementById('rings').innerHTML=rings.map(([b,s],i)=>`<div><svg class="ring" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="#222d37" stroke-width="7"/><circle cx="46" cy="46" r="38" fill="none" stroke="url(#ringg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${[210,180,210][i]} 300" transform="rotate(-90 46 46)"/>${icons[i]}</svg><b>${b}</b><span>${s}</span></div>`).join('');
+
+
+const tools=[
+ {a:'echo-v2',alt:'Echo Design Finder search screen, details blurred',n:"Echo Design Finder",d:"A pre-sales desktop tool that finds the closest past design for a new project in seconds.",
+  f:["Faster, more consistent equipment selections","Exports a ready selection report to Excel"],c:["Pre-sales","Design search"]},
+ {a:'interp',alt:'Cooling Performance Interpolator preview screen with catalog data blurred',n:"Cooling Performance Interpolator",d:"A Windows desktop tool that turns catalog cooling tables into full performance data for any wet-bulb and dry-bulb range.",
+  f:["Live preview, plus a point check for any single condition","Exports ready-to-use tables to Excel"],c:["Performance data","Excel export"]},
+ {a:'tfa',alt:'TFA Submittal Data Sheet Generator project details screen',n:"TFA Submittal Data Sheet Generator",d:"Turns a treated fresh air (TFA) unit selection into a clean, consistent technical submittal data sheet.",
+  f:["Pulls selection data into a standard layout","Same format on every project","Ready to send for consultant approval"],c:["Technical submittals","Document automation"]},
+ {a:'quote',alt:'Quotation System dashboard listing recent quotations by status',n:"Quotation System Offer Generator",d:"Builds a customer offer from the selected equipment and options, formatted and ready to issue.",
+  f:["Pick units and options, get line items","Consistent offer structure across the team","Cuts time from selection to quotation"],c:["Sales support","Offer automation"]}
+];
+document.getElementById('tg').innerHTML=tools.map(t=>`<article class="card tool"><button class="art" type="button" data-src="img/${t.a}.webp" data-alt="${t.alt}" aria-label="Enlarge screenshot of ${t.n}"><img src="img/${t.a}.webp" alt="${t.alt}" loading="lazy"><span class="zoom">Click to enlarge</span></button><div class="th"><h3>${t.n}</h3><span class="arrow" aria-hidden="true">↗</span></div><p>${t.d}</p><ul>${t.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="chips">${t.c.map(x=>`<span class="pill">${x}</span>`).join('')}</div></article>`).join('');
+
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi');
+document.getElementById('tg').addEventListener('click',e=>{const b=e.target.closest('.art');if(!b)return;lbi.src=b.dataset.src;lbi.alt=b.dataset.alt;try{lb.showModal()}catch(_){lb.setAttribute('open','')}});
+document.getElementById('lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+const pills=(id,a)=>document.getElementById(id).innerHTML=a.map(x=>`<span>${x}</span>`).join('');
+pills('s1',["HAP","AutoCAD","Revit","McQuay Duct Design","Oasis Coils","Tecnair CRAC selector","Fläktwoods fan selector","Nicotra Gebhardt","Vortice fan selector","Multi-Wing Optimizer"]);
+pills('s2',["Python","Excel VBA","Power Automate","Power BI","Salesforce (SFDC)","Oracle","SAP"]);
+pills('s4',["Product strategy","Market analysis","Technical leadership","Project coordination","Analytical thinking","Problem solving","Training & enablement"]);
+document.getElementById('s3').innerHTML=[["SASO","Saudi Arabia"],["ESMA","UAE"],["MEW","Kuwait"],["AHRI","Performance certification"],["ASHRAE","Design practice"],["SMACNA","Ductwork"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
