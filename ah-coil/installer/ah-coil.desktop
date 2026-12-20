@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=AH Coil
+Comment=Cooling coil sizing on the psychrometric chart
+Exec="AH Coil"
+Icon=ah-coil
+Categories=Engineering;Science;

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ah-coil"
+version = "1.0.0"
+description = "Cooling coil sizing on the psychrometric chart (chilled water and DX), with PDF and Excel reports"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PySide6-Essentials>=6.6",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "openpyxl>=3.1",
+  "pillow>=10.0",
+]
+
+[project.gui-scripts]
+ah-coil = "ah_coil.app:main"
+
+[tool.setuptools]
+packages = ["ah_coil"]
+
+[tool.setuptools.package-data]
+ah_coil = ["assets/*"]
