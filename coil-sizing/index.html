@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooling coil sizing</title>
+<meta name="claude:search" content="An engineering calculator that sizes an air-handling cooling coil on a psychrometric chart. Pick a design city in Saudi Arabia, the Middle East or the USA, enter room conditions, loads and airflow, and it plots outdoor, room, return, mixed, off-coil and supply points with the coil process line and apparatus dew point. It reports total, sensible and latent coil capacity, tons of refrigeration, SHR, bypass factor, chilled-water flow, face area and condensate, in SI or IP units.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22282d);--card:light-dark(#eef1f4,#1d2226);
+--ink:light-dark(#0d0f11,#eef1f3);--mut:light-dark(#4a545e,#9ca7b0);--line:light-dark(#bcc5cd,#343c43);
+--grid:light-dark(#d9dfe4,#2a3137);--rh:light-dark(#8a96a1,#5f6b75);--hl:light-dark(#b6c0c9,#3a434b);
+--red:#e8251a;--blue:light-dark(#1659c7,#64a2ff);--teal:light-dark(#0b7a75,#3cc4bc);--amber:light-dark(#a36200,#f0a640);
+--ok:light-dark(#0b7a3b,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.4vw,42px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:14px}
+h3{font-size:16px;margin-bottom:8px}
+p{margin:0 0 10px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+header.band{background:var(--panel);padding-block:20px}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg label{display:flex;align-items:center;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+.app{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.app{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
+form fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 18px;padding:10px 0 0}
+legend{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:17px;padding:0 8px 0 0}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 112px 58px;gap:8px;align-items:center;margin:6px 0}
+.f.w{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.f label{font-size:14.5px;color:var(--ink)}
+.f span{font-size:13px;color:var(--mut)}
+input[type=number],select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.readout div{background:var(--bg);padding:10px 14px}
+.readout div.big{background:var(--ink);color:var(--bg)}
+.readout b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+.readout small{font-size:13px;opacity:.8}
+.chartbox{position:relative;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+#chart{display:block;width:100%;height:auto;touch-action:none}
+#hover{position:absolute;left:12px;top:10px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;pointer-events:none;line-height:1.35;display:none}
+#chart text{font-family:Inter,system-ui,sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:12.5px;font-weight:700;margin-right:6px}
+.grid2{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 92px;gap:10px;align-items:center;margin:7px 0;font-size:14.5px}
+.bar i{display:block;height:18px;border-radius:3px;background:var(--blue)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--ok)}
+.chk li.warn::before{background:var(--amber)}
+.chk li.bad::before{background:var(--red)}
+.chk li.info::before{background:var(--rh)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 28px}
+.res div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0;font-size:15px}
+.res div b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.method{background:var(--card)}
+.method ol{padding-left:20px;margin:0}
+.method li{margin-bottom:8px;max-width:80ch}
+code{font-size:14px;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#msg{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.f{grid-template-columns:minmax(0,1fr) 100px 52px}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 80px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Cooling coil sizing</h1>
+      <p>Plot the on-coil and off-coil states on a psychrometric chart, read Δh, and size the coil for both temperature and moisture.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Units">
+      <label><input type="radio" name="unit" id="uSI" value="SI" checked>SI</label>
+      <label><input type="radio" name="unit" id="uIP" value="IP">IP</label>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+ <div class="wrap app">
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Location and outdoor design</legend>
+      <div class="f w"><label for="loc">Design city</label><select id="loc"></select></div>
+      <div class="f"><label for="elev">Elevation</label><input type="number" id="elev" step="any"><span data-u="L"></span></div>
+      <div class="f"><label for="oaDB">Outdoor dry-bulb</label><input type="number" id="oaDB" step="any"><span data-u="T"></span></div>
+      <div class="f"><label for="oaWB">Outdoor wet-bulb (MCWB)</label><input type="number" id="oaWB" step="any"><span data-u="T"></span></div>
+      <p class="note">City values are approximate 0.4% cooling design DB with mean coincident WB. Confirm against ASHRAE Handbook climatic data or your local code (for example SBC 601 in Saudi Arabia) before final selection.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Room</legend>
+      <div class="f"><label for="rmDB">Room dry-bulb</label><input type="number" id="rmDB" step="any"><span data-u="T"></span></div>
+      <div class="f"><label for="rmRH">Room relative humidity</label><input type="number" id="rmRH" step="any"><span>%</span></div>
+      <div class="f"><label for="qs">Room sensible load</label><input type="number" id="qs" step="any"><span data-u="Q"></span></div>
+      <div class="f"><label for="ql">Room latent load</label><input type="number" id="ql" step="any"><span data-u="Q"></span></div>
+    </fieldset>
+    <fieldset>
+      <legend>Airflow</legend>
+      <div class="f w"><label for="flowMode">Supply airflow</label><select id="flowMode"><option value="given">I know the airflow</option><option value="dt">Size it from supply ΔT</option></select></div>
+      <div class="f" id="rowV"><label for="supV">Supply airflow</label><input type="number" id="supV" step="any"><span data-u="V"></span></div>
+      <div class="f" id="rowDT"><label for="supDT">Room − supply ΔT</label><input type="number" id="supDT" step="any"><span data-u="dT"></span></div>
+      <div class="f"><label for="oaV">Outdoor airflow</label><input type="number" id="oaV" step="any"><span data-u="V"></span></div>
+    </fieldset>
+    <fieldset>
+      <legend>Air handler gains</legend>
+      <div class="f"><label for="retDT">Return duct / plenum gain</label><input type="number" id="retDT" step="any"><span data-u="dT"></span></div>
+      <div class="f"><label for="fanDT">Supply fan + duct heat</label><input type="number" id="fanDT" step="any"><span data-u="dT"></span></div>
+      <div class="f w"><label for="fanPos">Fan arrangement</label><select id="fanPos"><option value="draw">Draw-through (fan after coil)</option><option value="blow">Blow-through (fan before coil)</option></select></div>
+    </fieldset>
+    <fieldset>
+      <legend>Coil</legend>
+      <div class="f"><label for="ewt">Chilled water entering</label><input type="number" id="ewt" step="any"><span data-u="T"></span></div>
+      <div class="f"><label for="lwt">Chilled water leaving</label><input type="number" id="lwt" step="any"><span data-u="T"></span></div>
+      <div class="f"><label for="adpMin">Lowest practical ADP</label><input type="number" id="adpMin" step="any"><span data-u="T"></span></div>
+      <div class="f"><label for="fv">Design face velocity</label><input type="number" id="fv" step="any"><span data-u="vel"></span></div>
+      <div class="f"><label for="maxRH">Max off-coil RH</label><input type="number" id="maxRH" step="any"><span>%</span></div>
+      <div class="f w"><label for="reheat">Reheat</label><select id="reheat"><option value="auto">Add when the coil line can't reach the ADP</option><option value="off">Never</option></select></div>
+    </fieldset>
+    <div class="tools"><button type="button" id="reset">Reset example</button></div>
+  </form>
+
+  <section aria-label="Results">
+    <div class="readout" id="readout"></div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="Psychrometric chart with the air-conditioning process"></svg><div id="hover"></div></div>
+    <p class="note">Hover or touch the chart to read any state. Lines: dry-bulb (vertical), humidity ratio (horizontal), relative humidity (curves), enthalpy (diagonal), specific volume (steep dashed). Example inputs are a Jeddah office.</p>
+    <div class="scroll" style="margin-top:16px"><table id="states"></table></div>
+  </section>
+ </div>
+</main>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap grid2">
+  <div>
+    <h2>Coil selection data</h2>
+    <div class="res" id="res"></div>
+    <div class="tools"><button type="button" class="p" id="copy">Copy report</button><span id="msg" role="status"></span></div>
+  </div>
+  <div>
+    <h2>Where the coil load comes from</h2>
+    <div id="bars"></div>
+    <h2 style="margin-top:28px">Checks before you lock the size</h2>
+    <ul class="chk" id="checks"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band method">
+ <div class="wrap">
+  <h2>Method</h2>
+  <ol>
+    <li><b>Design states.</b> Room point from dry-bulb and RH; return point adds the return duct/plenum gain at constant moisture. Outdoor point from design DB and coincident WB. Mixed (on-coil) point is the mass-weighted mix of outdoor and return air by enthalpy and humidity ratio.</li>
+    <li><b>Supply point.</b> From the room loads and airflow: <code>t<sub>s</sub> = t<sub>r</sub> − Q<sub>s</sub> / (ṁ·c<sub>p</sub>)</code> and <code>W<sub>s</sub> = W<sub>r</sub> − Q<sub>L</sub> / (ṁ·h<sub>fg</sub>)</code>, which places it on the room SHR line. Off-coil = supply minus fan and duct heat (draw-through) or the fan heat is added to the mixed air (blow-through).</li>
+    <li><b>Properties.</b> ASHRAE Fundamentals equations: Hyland–Wexler saturation pressure, <code>W = 0.621945·p<sub>w</sub>/(p − p<sub>w</sub>)</code>, <code>h = 1.006t + W(2501 + 1.86t)</code> kJ/kg, <code>v = 0.287042(t+273.15)(1+1.607858W)/p</code>. Barometric pressure is corrected for elevation, so the chart and density change with site altitude.</li>
+    <li><b>Coil load.</b> <code>ṁ = V / v</code>, <code>Q<sub>total</sub> = ṁ(h<sub>on</sub> − h<sub>off</sub>) − ṁ(W<sub>on</sub> − W<sub>off</sub>)h<sub>w</sub></code>, <code>Q<sub>sens</sub> = ṁ·c<sub>p</sub>(t<sub>on</sub> − t<sub>off</sub>)</code>. Rules of thumb shown for comparison: <code>kW ≈ 1.2 × m³/s × Δh</code> and <code>BTU/h ≈ 4.5 × CFM × Δh</code>; tons = BTU/h ÷ 12,000.</li>
+    <li><b>Coil check.</b> The coil line is extended to the saturation curve to find the ADP; <code>BF = (t<sub>off</sub> − ADP)/(t<sub>on</sub> − ADP)</code>. If the line never reaches saturation, or the ADP is below what your chilled water can give, the coil cools to the dew point and reheat is added. Water flow: <code>L/s = kW / (4.186·ΔT<sub>w</sub>)</code>, <code>GPM = BTU/h / (500·ΔT<sub>w</sub>)</code>.</li>
+  </ol>
+ </div>
+</section>
+
+<script>
+{
+/* ---------- psychrometrics (SI: °C, kPa, kg/kg, kJ/kg) ---------- */
+const pws=t=>{const T=t+273.15;return Math.exp(t>=0
+  ?-5.8002206e3/T+1.3914993-4.8640239e-2*T+4.1764768e-5*T*T-1.4452093e-8*T**3+6.5459673*Math.log(T)
+  :-5.6745359e3/T+6.3925247-9.677843e-3*T+6.2215701e-7*T*T+2.0747825e-9*T**3-9.484024e-13*T**4+4.1635019*Math.log(T))/1000};
+const Wpw=(pw,P)=>0.621945*pw/(P-pw);
+const Wsat=(t,P)=>Wpw(pws(t),P);
+const Wrh=(t,rh,P)=>Wpw(rh*pws(t),P);
+const pwW=(W,P)=>W*P/(0.621945+W);
+const rhOf=(t,W,P)=>pwW(W,P)/pws(t);
+const hOf=(t,W)=>1.006*t+W*(2501+1.86*t);
+const tOfHW=(h,W)=>(h-2501*W)/(1.006+1.86*W);
+const vOf=(t,W,P)=>0.287042*(t+273.15)*(1+1.607858*W)/P;
+const Wwb=(t,tw,P)=>{const s=Wsat(tw,P);return tw>=0?((2501-2.326*tw)*s-1.006*(t-tw))/(2501+1.86*t-4.186*tw):((2830-0.24*tw)*s-1.006*(t-tw))/(2830+1.86*t-2.1*tw)};
+const bis=(f,a,b)=>{let fa=f(a);for(let i=0;i<70;i++){const m=(a+b)/2,fm=f(m);if((fm>0)===(fa>0)){a=m;fa=fm}else b=m}return (a+b)/2};
+const wbOf=(t,W,P)=>bis(x=>Wwb(t,x,P)-W,-40,t);
+const dpOf=(W,P)=>{const pw=pwW(W,P);return pw<=0?-60:bis(x=>pws(x)-pw,-60,100)};
+const Pz=z=>101.325*(1-2.25577e-5*z)**5.2559;
+const cpm=W=>1.006+1.86*W;
+
+/* ---------- units ---------- */
+const U={
+ T:{SI:['°C',x=>x,x=>x],IP:['°F',x=>x*1.8+32,x=>(x-32)/1.8]},
+ dT:{SI:['K',x=>x,x=>x],IP:['°F',x=>x*1.8,x=>x/1.8]},
+ Q:{SI:['kW',x=>x,x=>x],IP:['BTU/h',x=>x*3412.14,x=>x/3412.14]},
+ V:{SI:['L/s',x=>x,x=>x],IP:['CFM',x=>x*2.11888,x=>x/2.11888]},
+ L:{SI:['m',x=>x,x=>x],IP:['ft',x=>x*3.28084,x=>x/3.28084]},
+ vel:{SI:['m/s',x=>x,x=>x],IP:['fpm',x=>x*196.85,x=>x/196.85]},
+ p:{SI:['%',x=>x,x=>x],IP:['%',x=>x,x=>x]}};
+const F={elev:'L',oaDB:'T',oaWB:'T',rmDB:'T',rmRH:'p',qs:'Q',ql:'Q',supV:'V',supDT:'dT',oaV:'V',retDT:'dT',fanDT:'dT',ewt:'T',lwt:'T',adpMin:'T',fv:'vel',maxRH:'p'};
+const SELS=['loc','flowMode','fanPos','reheat'];
+const DEF={loc:'Jeddah',elev:17,oaDB:41.8,oaWB:25.2,rmDB:24,rmRH:50,qs:70,ql:15,flowMode:'given',supV:6000,supDT:11,oaV:1200,retDT:1,fanDT:1,fanPos:'draw',ewt:6.7,lwt:12.2,adpMin:8,fv:2.5,maxRH:95,reheat:'auto'};
+
+/* approximate 0.4% cooling design: [name, group, elevation m, DB °C, MCWB °C] */
+const CITIES=[
+ ['Riyadh','Saudi Arabia',612,45,19.4],['Jeddah','Saudi Arabia',17,41.8,25.2],['Dammam','Saudi Arabia',22,46,21.5],
+ ['Makkah','Saudi Arabia',240,45.5,22.5],['Madinah','Saudi Arabia',631,45.4,18.5],['Jubail','Saudi Arabia',5,44.5,23.5],
+ ['Tabuk','Saudi Arabia',776,41.5,18],['Abha','Saudi Arabia',2090,32.5,16],
+ ['Dubai','Middle East',5,43.5,23.5],['Abu Dhabi','Middle East',27,45.5,23.5],['Doha','Middle East',10,45,23],
+ ['Kuwait City','Middle East',55,48.5,20.5],['Muscat','Middle East',15,44,25],['Manama','Middle East',2,40.5,26.5],
+ ['Amman','Middle East',780,35.5,19],['Cairo','Middle East',74,38.5,21],['Baghdad','Middle East',34,48.5,21.5],
+ ['Phoenix, AZ','USA',337,43.5,21],['Las Vegas, NV','USA',665,43,19.5],['Houston, TX','USA',30,36.5,25],
+ ['Dallas, TX','USA',171,38,23.5],['Miami, FL','USA',3,34,25.5],['Atlanta, GA','USA',308,34.5,23.5],
+ ['New York, NY','USA',7,33.5,23.5],['Chicago, IL','USA',205,33.5,23.5],['Denver, CO','USA',1655,34.5,15.5],
+ ['Los Angeles, CA','USA',30,31.5,19.5]];
+
+const $=id=>document.getElementById(id);
+let unit='SI';
+const cv=(k,x)=>U[k][unit][1](x), back=(k,x)=>U[k][unit][2](x), un=k=>U[k][unit][0];
+
+const groups=[...new Set(CITIES.map(c=>c[1]))];
+$('loc').innerHTML=groups.map(g=>`<optgroup label="${g}">`+CITIES.filter(c=>c[1]===g).map(c=>`<option value="${c[0]}">${c[0]}</option>`).join('')+'</optgroup>').join('')+'<option value="custom">Custom site</option>';
+
+const round=(x,k)=>{const d=k==='V'||k==='L'||unit==='IP'&&(k==='Q'||k==='vel')?0:unit==='IP'?1:2;return +x.toFixed(d)};
+const writeSI=s=>{for(const id in F)$(id).value=round(cv(F[id],s[id]),F[id]);SELS.forEach(id=>$(id).value=s[id])};
+const readSI=()=>{const s={};for(const id in F){const v=parseFloat($(id).value);s[id]=isFinite(v)?back(F[id],v):back(F[id],cv(F[id],DEF[id]))}SELS.forEach(id=>s[id]=$(id).value);return s};
+const labelUnits=()=>document.querySelectorAll('[data-u]').forEach(e=>e.textContent=un(e.dataset.u));
+
+/* ---------- formatting ---------- */
+const n=(x,d)=>isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fT=t=>n(cv('T',t),1)+' '+un('T');
+const fdT=t=>n(cv('dT',t),1)+' '+un('dT');
+const fW=W=>unit==='SI'?n(W*1000,2)+' g/kg':n(W*7000,1)+' gr/lb';
+const hIP=(t,W)=>{const f=t*1.8+32;return 0.240*f+W*(1061+0.444*f)};
+const fh=(t,W)=>unit==='SI'?n(hOf(t,W),1)+' kJ/kg':n(hIP(t,W),2)+' Btu/lb';
+const fdh=dh=>unit==='SI'?n(dh,1)+' kJ/kg':n(dh/2.326,2)+' Btu/lb';
+const fv=v=>unit==='SI'?n(v,3)+' m³/kg':n(v*16.0185,2)+' ft³/lb';
+const fQ=q=>unit==='SI'?n(q,1)+' kW':n(q*3412.14,0)+' BTU/h';
+const fV=v=>unit==='SI'?n(v,0)+' L/s ('+n(v*3.6,0)+' m³/h)':n(v*2.11888,0)+' CFM';
+const fA=a=>unit==='SI'?n(a,2)+' m²':n(a*10.7639,1)+' ft²';
+const fWater=ls=>unit==='SI'?n(ls,2)+' L/s ('+n(ls*3.6,1)+' m³/h)':n(ls*15.8503,1)+' GPM';
+const fCond=kgs=>unit==='SI'?n(kgs*3600,1)+' L/h':n(kgs*3600*0.264172,2)+' gal/h';
+const tons=q=>q/3.51685;
+
+/* ---------- calculation ---------- */
+const COL={oa:'#e8251a',room:'var(--teal)',ret:'var(--teal)',mix:'var(--amber)',fan:'var(--amber)',off:'var(--blue)',rh:'#c2410c',sup:'var(--blue)'};
+function calc(I){
+  const P=Pz(I.elev), out={P,notes:[]};
+  const Woa=Wwb(I.oaDB,Math.min(I.oaWB,I.oaDB),P), Wr=Wrh(I.rmDB,Math.min(I.rmRH,100)/100,P);
+  const tr=I.rmDB, tret=tr+I.retDT, hfg=2501+1.86*tr;
+  let m,ts,Ws,Vs;
+  if(I.flowMode==='dt'){const dT=Math.max(I.supDT,0.5);ts=tr-dT;m=I.qs/(cpm(Wr)*dT);Ws=Wr-I.ql/(m*hfg);Vs=m*vOf(ts,Ws,P)*1000}
+  else{Vs=Math.max(I.supV,1);let v=vOf(13,Wr,P);for(let i=0;i<8;i++){m=Vs/1000/v;Ws=Wr-I.ql/(m*hfg);ts=tr-I.qs/(m*cpm(Ws));v=vOf(ts,Ws,P)}}
+  const voa=vOf(I.oaDB,Woa,P);let moa=Math.max(I.oaV,0)/1000/voa;
+  if(moa>m){moa=m;out.notes.push('Outdoor airflow exceeds supply airflow; treated as 100% outdoor air.')}
+  const mra=m-moa;
+  const hoa=hOf(I.oaDB,Woa), hret=hOf(tret,Wr);
+  const Wm=(moa*Woa+mra*Wr)/m, hm=(moa*hoa+mra*hret)/m, tm=tOfHW(hm,Wm);
+  const blow=I.fanPos==='blow', maxRH=Math.min(Math.max(I.maxRH,50),100)/100;
+  const ton=blow?tm+I.fanDT:tm, Won=Wm;
+  const tLeave=blow?ts:ts-I.fanDT;
+  let Woff=Ws, dry=false, clamp=false;
+  if(Woff>=Won){Woff=Won;dry=true}
+  const Wcap=Wrh(tLeave,maxRH,P);
+  if(Woff>Wcap){Woff=Wcap;clamp=true}
+  const adpOf=(t1,W1,t2,W2)=>{if(t1-t2<1e-6)return NaN;const s=(W1-W2)/(t1-t2),g=t=>W2+s*(t-t2)-Wsat(t,P);
+    let hi=t2;if(g(hi)>=0)return NaN;for(let t=t2-0.1;t>-30;t-=0.1){if(g(t)>=0)return bis(g,t,hi);hi=t}return NaN};
+  let toff=tLeave, adp=adpOf(ton,Won,toff,Woff), reheat=0, tc=toff;
+  if(I.reheat==='auto'&&!dry&&(!isFinite(adp)||adp<I.adpMin)){
+    const t95=bis(x=>Wrh(x,maxRH,P)-Woff,-20,60);
+    if(t95<tLeave-0.05){tc=t95;toff=tc;adp=adpOf(ton,Won,toff,Woff);reheat=m*cpm(Woff)*(tLeave-tc)}
+  }
+  const tsReal=blow?tLeave:tLeave+I.fanDT; // equals ts unless clamped path
+  const hw=4.186*toff;
+  const Qt=m*(hOf(ton,Won)-hOf(toff,Woff))-m*(Won-Woff)*hw;
+  let Qs=m*cpm((Won+Woff)/2)*(ton-toff), Ql=Qt-Qs;if(Ql<0.005*Qt){Qs=Qt;Ql=0}
+  const bf=isFinite(adp)?(toff-adp)/(ton-adp):NaN;
+  const st=(key,name,t,W)=>({key,name,t,W,rh:rhOf(t,W,P),h:hOf(t,W),v:vOf(t,W,P),wb:wbOf(t,W,P),dp:dpOf(W,P)});
+  const S=[st('oa','Outdoor air',I.oaDB,Woa),st('room','Room',tr,Wr)];
+  if(I.retDT>0.001)S.push(st('ret','Return air',tret,Wr));
+  S.push(st('mix',blow?'Mixed air':'Mixed air = on-coil',tm,Wm));
+  if(blow&&I.fanDT>0.001)S.push(st('fan','After fan = on-coil',ton,Won));
+  S.push(st('off','Off-coil',toff,Woff));
+  if(reheat>0)S.push(st('rh','After reheat',tLeave,Woff));
+  if(!blow&&I.fanDT>0.001||reheat>0)S.push(st('sup','Supply to room',tsReal,Woff));
+  else S[S.length-1].name+=' = supply';
+  S.forEach((s,i)=>s.no=i+1);
+  const Vcoil=m*vOf(toff,Woff,P);
+  const dTw=Math.max(I.lwt-I.ewt,0.1);
+  const rshr=I.qs/(I.qs+I.ql);
+  // load breakdown in enthalpy terms (sums exactly to coil load before condensate correction)
+  const roomTot=m*(hOf(tr,Wr)-hOf(tsReal,Woff));
+  const parts=[['Room sensible',roomTot*rshr],['Room latent',roomTot*(1-rshr)],['Outdoor air',moa*(hoa-hret)],['Return duct gain',m*(hret-hOf(tr,Wr))],['Fan and duct heat',m*cpm(Woff)*I.fanDT],['Reheat',reheat]].filter(p=>Math.abs(p[1])>0.005);
+  Object.assign(out,{I,m,moa,Vs,Voa:moa*voa*1000,S,Qt,Qs,Ql,adp,bf,reheat,dry,clamp,ts:tsReal,tLeave,ton,Won,toff,Woff,tr,Wr,rshr,
+    cshr:Qs/Qt,cond:m*Math.max(Won-Woff,0),Vcoil,face:Vcoil/Math.max(I.fv,0.1),water:Qt/(4.186*dTw),dTw,parts,
+    dh:hOf(ton,Won)-hOf(toff,Woff),rho:1/vOf(toff,Woff,P)});
+  return out;
+}
+
+/* ---------- chart ---------- */
+const svg=$('chart'), hov=$('hover');
+let R=null, map=null;
+const NS='http://www.w3.org/2000/svg';
+function draw(){
+  if(!R)return;
+  const P=R.P, w=Math.max(svg.clientWidth||svg.parentNode.clientWidth-12,300), h=Math.round(Math.min(Math.max(w*0.62,300),640));
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
+  const ml=14,mr=58,mt=14,mb=40, pw=w-ml-mr, ph=h-mt-mb;
+  const pts=R.S;
+  const t0=unit==='SI'?0:back('T',30), t1=Math.max(unit==='SI'?50:back('T',120),Math.max(...pts.map(p=>p.t))+3);
+  const Wmax=Math.max(0.030,Math.max(...pts.map(p=>p.W))*1.15, Math.min(Wsat(Math.max(...pts.map(p=>p.dp))+2,P),0.05));
+  const X=t=>ml+(t-t0)/(t1-t0)*pw, Y=W=>mt+ph-(W/Wmax)*ph;
+  map={X,Y,t0,t1,Wmax,ml,mt,pw,ph,P};
+  const pl=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  let g='<defs><clipPath id="cp"><rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs>';
+  // grid: dry bulb & W
+  const tStep=unit==='SI'?5:10, wStep=unit==='SI'?0.002:20/7000;
+  let gl='';
+  const tFirst=Math.ceil(cv('T',t0)/tStep)*tStep;
+  const xt=[];for(let d=tFirst;back('T',d)<=t1+1e-9;d+=tStep){const t=back('T',d);gl+=`<line x1="${X(t)}" y1="${mt}" x2="${X(t)}" y2="${mt+ph}"/>`;xt.push([t,d])}
+  const yt=[];for(let W=0;W<=Wmax+1e-9;W+=wStep){gl+=`<line x1="${ml}" y1="${Y(W)}" x2="${ml+pw}" y2="${Y(W)}"/>`;yt.push(W)}
+  g+=`<g clip-path="url(#cp)"><g stroke="var(--grid)" stroke-width="1">${gl}</g>`;
+  // enthalpy lines
+  let hl='',hlab='';
+  const hs=unit==='SI'?Array.from({length:16},(_,i)=>(i+1)*10):Array.from({length:14},(_,i)=>(i+2)*5);
+  for(const hv of hs){const a=[];for(let k=0;k<=20;k++){const W=Wmax*k/20;const t=unit==='SI'?tOfHW(hv,W):((hv-1061*W)/(0.240+0.444*W)-32)/1.8;if(W>Wsat(t,P)){// clip at saturation
+        const ts=bis(x=>(unit==='SI'?hOf(x,Wsat(x,P)):hIP(x,Wsat(x,P)))-hv,-30,80);a.push([ts,Wsat(ts,P)]);break}a.push([t,W])}
+    if(a.length<2)continue;a.reverse();hl+=`<path d="${pl(a)}"/>`;
+    const e=a[0];if(X(e[0])>ml+14&&Y(e[1])>mt+10&&X(e[0])<ml+pw-20)hlab+=`<text x="${X(e[0])-4}" y="${Y(e[1])-4}" text-anchor="end">${hv}</text>`}
+  g+=`<g fill="none" stroke="var(--hl)" stroke-width="1">${hl}</g>`;
+  // volume lines
+  let vl='',vlab='';
+  const vs=unit==='SI'?[0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1]:[12.5,13,13.5,14,14.5,15,15.5,16,16.5,17,17.5];
+  for(const vv0 of vs){const vv=unit==='SI'?vv0:vv0/16.0185;const a=[];for(let k=0;k<=24;k++){const W=Wmax*k/24,t=vv*P/(0.287042*(1+1.607858*W))-273.15;if(W>Wsat(t,P))break;a.push([t,W])}
+    if(a.length<2)continue;vl+=`<path d="${pl(a)}"/>`;const x=X(a[0][0]);if(x>ml+10&&x<ml+pw-10)vlab+=`<text x="${x+3}" y="${mt+ph-5}">${vv0}</text>`}
+  g+=`<g fill="none" stroke="var(--hl)" stroke-width="1" stroke-dasharray="5 4">${vl}</g>`;
+  // mask above saturation
+  const sat=[];for(let t=t0;t<=t1+0.01;t+=0.25)sat.push([t,Wsat(t,P)]);
+  g+=`<path d="${pl(sat)}L${X(t1)} ${mt-2}L${X(t0)} ${mt-2}Z" fill="var(--bg)"/>`;
+  // RH curves
+  let rc='',rl='';const rlx=[];
+  for(let r=10;r<=90;r+=10){const a=[];for(let t=t0;t<=t1+0.01;t+=0.5){const W=Wrh(t,r/100,P);a.push([t,W]);if(W>Wmax)break}
+    rc+=`<path d="${pl(a)}"/>`;let L=a[a.length-1];if(L[1]>Wmax){const tt=bis(x=>Wrh(x,r/100,P)-Wmax*0.97,t0,t1);L=[tt,Wmax*0.97]}
+    const lx=X(L[0]);if(rlx.every(q=>Math.abs(q-lx)>30)){rlx.push(lx);rl+=`<text x="${lx-3}" y="${Y(L[1])-3}" text-anchor="end">${r}%</text>`}}
+  g+=`<g fill="none" stroke="var(--rh)" stroke-width="1">${rc}</g>`;
+  g+=`<path d="${pl(sat)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  g+=`<g font-size="11" fill="var(--rh)">${rl}${vlab}</g><g font-size="11" fill="var(--mut)">${hlab}</g>`;
+  // process lines
+  const by=k=>pts.find(p=>p.key===k);
+  const ln=(a,b,col,wd,dash)=>a&&b?`<line x1="${X(a.t)}" y1="${Y(a.W)}" x2="${X(b.t)}" y2="${Y(b.W)}" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`:'';
+  const ret=by('ret')||by('room'), mix=by('mix'), onc=by('fan')||mix, off=by('off'), rh=by('rh'), sup=by('sup')||rh||off;
+  let pr='';
+  // room SHR line through room point, extended to saturation
+  {const r=by('room');const dW=(R.Wr-R.Woff), dT=(R.tr-R.ts);if(dT>0.01){const s=dW/dT;const ex=[];const g2=t=>R.Wr+s*(t-R.tr)-Wsat(t,P);let tEnd=R.ts-6;for(let t=R.ts;t>R.ts-25;t-=0.1){if(g2(t)>=0){tEnd=bis(g2,t,t+0.1);break}tEnd=t}
+    pr+=`<line x1="${X(R.tr)}" y1="${Y(R.Wr)}" x2="${X(tEnd)}" y2="${Y(R.Wr+s*(tEnd-R.tr))}" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="2 4"/>`}}
+  pr+=ln(by('oa'),mix,COL.oa,2.5)+ln(ret,mix,'var(--teal)',2.5)+ln(by('room'),by('ret'),'var(--teal)',2.5);
+  if(by('fan'))pr+=ln(mix,by('fan'),'var(--amber)',2.5);
+  pr+=ln(onc,off,'var(--blue)',4);
+  if(isFinite(R.adp)){const A={t:R.adp,W:Wsat(R.adp,P)};pr+=ln(off,A,'var(--blue)',1.5,'4 4');
+    pr+=`<path d="M${X(A.t)} ${Y(A.W)-7}l7 7l-7 7l-7-7z" fill="var(--blue)"/><text x="${X(A.t)-10}" y="${Y(A.W)-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--blue)">ADP ${n(cv('T',R.adp),1)}${un('T')}</text>`}
+  if(rh)pr+=ln(off,rh,COL.rh,2.5);
+  if(by('sup'))pr+=ln(rh||off,by('sup'),'var(--amber)',2.5);
+  pr+=ln(sup,by('room'),'var(--teal)',1.5,'7 4');
+  g+=pr+'</g>';
+  // points
+  const col=p=>COL[p.key];
+  // stagger labels for coincident points
+  const used=[];
+  g+=pts.map(p=>{let x=X(p.t),y=Y(p.W);let k=0;while(used.some(u=>Math.hypot(u[0]-x,u[1]-y)<20)&&k<6){y-=22;k++}used.push([x,y]);
+    const lead=k?`<line x1="${X(p.t)}" y1="${Y(p.W)}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="1"/>`:'';
+    return `${lead}<circle cx="${X(p.t)}" cy="${Y(p.W)}" r="3.5" fill="var(--ink)"/><g transform="translate(${x},${y})"><circle r="11" fill="${col(p)}" stroke="var(--bg)" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${p.no}</text></g>`}).join('');
+  // axes
+  g+=`<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  g+=`<g font-size="12" fill="var(--mut)">`+xt.map(([t,d])=>`<text x="${X(t)}" y="${mt+ph+16}" text-anchor="middle">${d}</text>`).join('')+
+     yt.filter((W,i)=>i%(unit==='SI'?1:1)===0).map(W=>`<text x="${ml+pw+6}" y="${Y(W)+4}">${unit==='SI'?n(W*1000,0):n(W*7000,0)}</text>`).join('')+
+     `<text x="${ml+pw/2}" y="${h-4}" text-anchor="middle" fill="var(--ink)">Dry-bulb temperature, ${un('T')}</text>`+
+     `<text transform="translate(${w-6},${mt+ph/2}) rotate(-90)" text-anchor="middle" fill="var(--ink)">Humidity ratio, ${unit==='SI'?'g/kg dry air':'gr/lb dry air'}</text>`+
+     `<text x="${ml+8}" y="${mt+16}" fill="var(--mut)">Enthalpy ${unit==='SI'?'kJ/kg':'Btu/lb'} · p = ${unit==='SI'?n(P,2)+' kPa':n(P*0.2953,2)+' inHg'}</text></g>`;
+  g+=`<line id="cx" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/><line id="cy" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML=g;
+}
+function onMove(e){
+  if(!map)return;const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,sx=vb.width/r.width;
+  const x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx;
+  const {X,Y,t0,t1,Wmax,ml,mt,pw,ph,P}=map;
+  if(x<ml||x>ml+pw||y<mt||y>mt+ph){leave();return}
+  const t=t0+(x-ml)/pw*(t1-t0), W=(mt+ph-y)/ph*Wmax;
+  const cx=$('cx'),cy=$('cy');cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.setAttribute('y1',mt);cx.setAttribute('y2',mt+ph);
+  cy.setAttribute('x1',ml);cy.setAttribute('x2',ml+pw);cy.setAttribute('y1',y);cy.setAttribute('y2',y);cx.setAttribute('visibility','visible');cy.setAttribute('visibility','visible');
+  hov.style.display='block';
+  if(W>Wsat(t,P)){hov.textContent='Above saturation (fog region)';return}
+  hov.innerHTML=`DB ${fT(t)} · WB ${fT(wbOf(t,W,P))}<br>RH ${n(rhOf(t,W,P)*100,0)}% · W ${fW(W)}<br>h ${fh(t,W)} · DP ${fT(dpOf(W,P))}`;
+}
+function leave(){hov.style.display='none';const a=$('cx'),b=$('cy');if(a){a.setAttribute('visibility','hidden');b.setAttribute('visibility','hidden')}}
+svg.addEventListener('pointermove',onMove);svg.addEventListener('pointerdown',onMove);svg.addEventListener('pointerleave',leave);
+
+/* ---------- render results ---------- */
+let report='';
+function render(){
+  const I=readSI();R=calc(I);
+  $('rowV').style.display=I.flowMode==='given'?'':'none';$('rowDT').style.display=I.flowMode==='dt'?'':'none';
+  const q=R.Qt;
+  $('readout').innerHTML=[
+    ['big','Total coil capacity',unit==='SI'?n(q,1)+' kW':n(q*3412.14/1000,1)+' MBH',n(tons(q),1)+' tons of refrigeration'],
+    ['','Sensible / latent',unit==='SI'?n(R.Qs,1)+' / '+n(R.Ql,1):n(R.Qs*3.41214,0)+' / '+n(R.Ql*3.41214,0),unit==='SI'?'kW':'MBH'],
+    ['','Coil SHR',n(R.cshr,2),'room SHR '+n(R.rshr,2)],
+    ['','ADP / bypass factor',isFinite(R.adp)?n(cv('T',R.adp),1)+un('T')+' / '+n(R.bf,2):'none','contact factor '+(isFinite(R.bf)?n(1-R.bf,2):'—')]
+  ].map(([c,l,v,s])=>`<div class="${c}"><small>${l}</small><b>${v}</b><small>${s}</small></div>`).join('');
+  $('states').innerHTML='<thead><tr><th>Point</th><th>Dry-bulb</th><th>Wet-bulb</th><th>RH</th><th>Humidity ratio</th><th>Enthalpy</th><th>Spec. volume</th><th>Dew point</th></tr></thead><tbody>'+
+    R.S.map(p=>`<tr><td><span class="num" style="background:${COL[p.key]}">${p.no}</span>${p.name}</td><td>${fT(p.t)}</td><td>${fT(p.wb)}</td><td>${n(p.rh*100,0)}%</td><td>${fW(p.W)}</td><td>${fh(p.t,p.W)}</td><td>${fv(p.v)}</td><td>${fT(p.dp)}</td></tr>`).join('')+'</tbody>';
+  const sea=1.2*R.Vs/1000*R.dh, ip=4.5*R.Vs*2.11888*(R.dh/2.326);
+  const rows=[
+    ['Barometric pressure',unit==='SI'?n(R.P,2)+' kPa':n(R.P*0.14504,2)+' psia'],
+    ['Supply airflow',fV(R.Vs)],
+    ['Outdoor airflow',fV(R.Voa)+' · '+n(R.moa/R.m*100,0)+'%'],
+    ['Dry-air mass flow',unit==='SI'?n(R.m,3)+' kg/s':n(R.m*7936.64,0)+' lb/h'],
+    ['Air density at coil exit',unit==='SI'?n(R.rho,3)+' kg/m³':n(R.rho*0.062428,4)+' lb/ft³'],
+    ['Entering coil',fT(R.ton)+' DB / '+fT(wbOf(R.ton,R.Won,R.P))+' WB'],
+    ['Leaving coil',fT(R.toff)+' DB / '+fT(wbOf(R.toff,R.Woff,R.P))+' WB'],
+    ['Enthalpy drop Δh',fdh(R.dh)],
+    ['Total capacity',fQ(R.Qt)+' · '+n(tons(R.Qt),1)+' TR'],
+    ['Sensible capacity',fQ(R.Qs)],
+    ['Latent capacity',fQ(R.Ql)],
+    [unit==='SI'?'Rule of thumb 1.2·V·Δh':'Rule of thumb 4.5·CFM·Δh',unit==='SI'?n(sea,1)+' kW':n(ip,0)+' BTU/h'],
+    ['Supply temperature',fT(R.ts)],
+    ['Reheat',R.reheat>0?fQ(R.reheat):'none'],
+    ['Condensate',fCond(R.cond)],
+    ['Chilled water flow',fWater(R.water)+' at '+fdT(R.dTw)],
+    ['Airflow through coil',fV(R.Vcoil*1000)],
+    ['Required face area',fA(R.face)+' at '+n(cv('vel',I.fv),unit==='SI'?1:0)+' '+un('vel')]];
+  $('res').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const mx=Math.max(...R.parts.map(p=>Math.abs(p[1])));
+  $('bars').innerHTML=R.parts.map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${Math.max(Math.abs(v)/mx*100,1)}%;${v<0?'background:var(--rh)':l==='Outdoor air'?'background:var(--red)':l.startsWith('Room')?'background:var(--teal)':l==='Reheat'?'background:#c2410c':''}"></i><em>${unit==='SI'?n(v,1)+' kW':n(v*3.41214,1)+' MBH'}</em></div>`).join('')+
+    `<p class="note">Sum ${fQ(R.parts.reduce((s,p)=>s+p[1],0))}; coil total is slightly lower because the condensate carries some enthalpy away.</p>`;
+  // checks
+  const C=[];
+  const vel=I.fv;
+  if(R.clamp)C.push(['bad',`The supply point from these loads sits above ${n(I.maxRH,0)}% RH, so no coil can deliver it. Off-coil is capped at ${n(I.maxRH,0)}% RH, which over-dries the room. Raise the airflow or the supply temperature.`]);
+  else C.push(['ok',`Off-coil RH is ${n(rhOf(R.toff,R.Woff,R.P)*100,0)}%, within the ${n(I.maxRH,0)}% limit.`]);
+  if(R.dry)C.push(['info','The coil is dry: the mixed air already holds less moisture than the supply needs, so the coil does sensible cooling only and the room will run below the RH set point.']);
+  if(!isFinite(R.adp))C.push(['bad','The coil line never reaches the saturation curve, so there is no apparatus dew point. The latent load is too high for this airflow: add reheat, reduce outdoor air moisture (pre-cooling or energy recovery) or use a dedicated dehumidification system.']);
+  else if(R.adp<I.adpMin)C.push(['bad',`ADP ${fT(R.adp)} is below the lowest practical ADP of ${fT(I.adpMin)}. Use colder chilled water, a dedicated outdoor-air unit or desiccant dehumidification.`]);
+  else C.push(['ok',`ADP ${fT(R.adp)} is above the lowest practical ADP (${fT(I.adpMin)}) and ${fdT(R.adp-I.ewt)} above the entering chilled water.`]);
+  if(isFinite(R.bf))C.push([R.bf<0.03||R.bf>0.3?'warn':'ok',`Bypass factor ${n(R.bf,2)}. Typical cooling coils run about 0.05–0.20 (deeper coils have lower bypass)${R.bf<0.03?'; this needs a very deep coil':R.bf>0.3?'; a coil this shallow is unusual':''}.`]);
+  const dS=Math.abs(R.cshr-R.rshr);
+  C.push([dS<=0.05?'ok':'info',`Coil SHR ${n(R.cshr,2)} vs room SHR ${n(R.rshr,2)} (difference ${n(dS,2)}). ${dS<=0.05?'Within ±0.05.':'The gap is the outdoor-air latent load; size the coil for the coil SHR and confirm the supply point lands on the room SHR line.'}`]);
+  if(R.reheat>0)C.push(['warn',`Reheat of ${fQ(R.reheat)} is needed: the coil cools to ${fT(R.toff)} to reach the moisture target, then the air is reheated to ${fT(R.tLeave)}. Recovered condenser heat or a run-around loop can supply it.`]);
+  const vMS=vel;C.push([vMS>2.75?'bad':vMS>2.5?'warn':'ok',`Face velocity ${n(cv('vel',vel),unit==='SI'?1:0)} ${un('vel')}: ${vMS>2.5?'above about 2.5 m/s (500 fpm), condensate can be carried off the fins; add eliminators or enlarge the coil':'at or below 2.5 m/s (500 fpm), condensate carryover is unlikely'}.`]);
+  C.push([R.dTw<4||R.dTw>9?'warn':'ok',`Chilled water ΔT ${fdT(R.dTw)} gives ${fWater(R.water)}. ${unit==='SI'?'Typical design is 5–8 K.':'Typical design is 10–14 °F.'}`]);
+  if(I.elev>500)C.push(['info',`Site elevation ${n(cv('L',I.elev),0)} ${un('L')}: air density is ${n(R.P/101.325*100,0)}% of sea level. The rule-of-thumb result assumes sea-level air, so trust the mass-flow result above.`]);
+  R.notes.forEach(t=>C.push(['warn',t]));
+  $('checks').innerHTML=C.map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
+  // report text
+  report=['Cooling coil sizing — '+I.loc+' ('+unit+')','',
+    'State points:',...R.S.map(p=>`${p.no}. ${p.name}: DB ${fT(p.t)}, WB ${fT(p.wb)}, RH ${n(p.rh*100,0)}%, W ${fW(p.W)}, h ${fh(p.t,p.W)}`),
+    isFinite(R.adp)?`ADP: ${fT(R.adp)}, bypass factor ${n(R.bf,2)}`:'ADP: none','',
+    ...rows.map(([a,b])=>a+': '+b),'','Checks:',...C.map(c=>'- '+c[1])].join('\n');
+  draw();
+  try{localStorage.setItem('coilSizing.v1',JSON.stringify({unit,s:I}))}catch(e){}
+}
+
+/* ---------- events ---------- */
+let busy=false;
+$('f').addEventListener('input',e=>{
+  if(busy)return;
+  const id=e.target.id;
+  if(id==='loc'){const c=CITIES.find(c=>c[0]===e.target.value);if(c){busy=true;$('elev').value=round(cv('L',c[2]),'L');$('oaDB').value=round(cv('T',c[3]),'T');$('oaWB').value=round(cv('T',c[4]),'T');busy=false}}
+  else if(['elev','oaDB','oaWB'].includes(id))$('loc').value='custom';
+  render();
+});
+$('f').addEventListener('change',()=>render());
+document.querySelectorAll('input[name=unit]').forEach(r=>r.addEventListener('change',()=>{const s=readSI();unit=r.value;labelUnits();writeSI(s);render()}));
+$('reset').addEventListener('click',()=>{writeSI(DEF);render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report);$('msg').textContent='Report copied.'}catch(e){$('msg').textContent='Copy was blocked by the browser.'}});
+const ro=new ResizeObserver(()=>draw());ro.observe(svg.parentNode);
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('coilSizing.v1'))}catch(e){}
+const init={...DEF,...(saved&&saved.s||{})};
+if(saved&&saved.unit==='IP'){unit='IP';$('uIP').checked=true}
+labelUnits();writeSI(init);render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
