@@ -49,3 +49,14 @@ def test_dx_option():
 def test_ip_report_text():
     txt = report_text(calculate(DEFAULTS), Fmt("IP"))
     assert "°F" in txt and "gr/lb" in txt
+
+
+def test_lg_rating_example_matches_submittal():
+    from ah_coil.engine import EXAMPLES
+    r = calculate({**DEFAULTS, **EXAMPLES["LG AK-Q320LC00 — catalogue at 46 °C, 9,200 CFM, 80/67 °F"]})
+    assert r.mode == "rating"
+    assert math.isclose(r.dx["eer"], 6.76, abs_tol=0.02)          # TÜV T3 tested EER 6.76
+    assert math.isclose(r.cond * 3600, 30.1, abs_tol=2.0)         # LG dehumidification rate 30.1 l/h
+    assert 0.15 < r.bf < 0.25 and r.adp > r.dx["sst"] + 3
+    t3 = calculate({**DEFAULTS, **EXAMPLES["LG AK-Q320LC00 — TÜV T3 test 29/19 °C, 46 °C (net)"]})
+    assert abs(t3.adp - r.adp) < 0.5                              # same coil, same ADP

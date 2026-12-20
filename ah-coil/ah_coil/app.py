@@ -21,7 +21,7 @@ from matplotlib.figure import Figure  # noqa: E402
 from . import __version__, psychro as ps  # noqa: E402
 from . import theme  # noqa: E402
 from .chart import chart_limits, draw_chart  # noqa: E402
-from .engine import CITIES, DEFAULTS, REFRIGERANTS, calculate, tons  # noqa: E402
+from .engine import CITIES, DEFAULTS, EXAMPLES, REFRIGERANTS, calculate, tons  # noqa: E402
 from .logo import logo_icon, logo_pixmap  # noqa: E402
 from .reports import export_excel, export_pdf  # noqa: E402
 from .units import FIELDS, Fmt, checks, decimals, label, n, report_text, selection_rows, to_disp, to_si  # noqa: E402
@@ -195,7 +195,8 @@ class StatCard(QFrame):
         v.setContentsMargins(18, 16, 18, 14)
         v.setSpacing(2)
         top = QHBoxLayout()
-        top.addWidget(lbl(title, "cardTitle"))
+        self.title = lbl(title, "cardTitle")
+        top.addWidget(self.title)
         top.addStretch()
         ic = QLabel()
         ic.setPixmap(icon.pixmap(22, 22))
@@ -273,8 +274,15 @@ class ChartView(QWidget):
 
 # ------------------------------------------------------------------ main window
 SECTIONS = [
+    ("Calculation", [("mode", "What do you want to do?")]),
     ("Location and outdoor design", [("loc", "Design city"), ("elev", "Elevation"),
                                      ("oaDB", "Outdoor dry-bulb"), ("oaWB", "Outdoor wet-bulb (MCWB)")]),
+    ("Unit rating (manufacturer data)", [("onDB", "Entering coil dry-bulb"), ("onWB", "Entering coil wet-bulb"),
+                                         ("ratedQt", "Rated total capacity (gross)"),
+                                         ("ratedQs", "Rated sensible capacity (gross)"),
+                                         ("ratedFan", "Supply fan heat (0 if rating is net)"),
+                                         ("powerIn", "Unit power input (0 = estimate)"),
+                                         ("face", "Coil face area (0 = from velocity)")]),
     ("Room", [("rmDB", "Room dry-bulb"), ("rmRH", "Room relative humidity"),
               ("qs", "Room sensible load"), ("ql", "Room latent load")]),
     ("Airflow", [("flowMode", "Supply airflow method"), ("supV", "Supply airflow"),
@@ -287,6 +295,7 @@ SECTIONS = [
               ("reheat", "Reheat")]),
 ]
 COMBOS = {
+    "mode": [("design", "Size a coil from room loads"), ("rating", "Check a unit's rating (catalogue data)")],
     "flowMode": [("given", "I know the airflow"), ("dt", "Size it from supply ΔT")],
     "fanPos": [("draw", "Draw-through (fan after coil)"), ("blow", "Blow-through (fan before coil)")],
     "coilType": [("chw", "Chilled water"), ("dx", "DX (direct expansion)")],
@@ -506,8 +515,10 @@ class MainWindow(QMainWindow):
         grid = QGridLayout(inner)
         grid.setContentsMargins(0, 8, 8, 8)
         grid.setSpacing(16)
+        self.section_cards = {}
         for k, (title, fields) in enumerate(SECTIONS):
             c = card()
+            self.section_cards[title] = c
             g = QGridLayout(c)
             g.setContentsMargins(18, 14, 18, 16)
             g.setHorizontalSpacing(10)
@@ -528,6 +539,18 @@ class MainWindow(QMainWindow):
                 self.rows[fid] = (wl, wid, un)
             g.setRowStretch(len(fields) + 2, 1)
             g.setColumnStretch(0, 1)
+            if title == "Calculation":
+                ex = QComboBox()
+                ex.addItem("Load an example…", None)
+                for name in EXAMPLES:
+                    ex.addItem(name, name)
+                ex.activated.connect(lambda _=0, cb=ex: self._example(cb))
+                self.example_combo = ex
+                g.addWidget(lbl("Examples"), len(fields) + 1, 0)
+                g.addWidget(ex, len(fields) + 1, 1, 1, 2)
+                g.addWidget(lbl("Rating check: enter the entering-air condition, airflow and the manufacturer's "
+                                "gross capacities to see the coil process, leaving air, ADP, bypass factor and EER.",
+                                "muted", True), len(fields) + 2, 0, 1, 3)
             if title.startswith("Location"):
                 g.addWidget(lbl("City values are approximate 0.4% cooling design DB with mean coincident WB. "
                                 "Confirm with ASHRAE climatic data or local code (e.g. SBC 601) before final "
@@ -664,7 +687,13 @@ class MainWindow(QMainWindow):
         g.addWidget(lbl("Inputs", "section"), 2, 0)
         b = QPushButton("Reset to example (Jeddah office)")
         b.clicked.connect(self.reset)
-        g.addWidget(b, 2, 1, Qt.AlignLeft)
+        b2 = QPushButton("Load LG AK-Q320LC00 rating at 46 °C")
+        b2.clicked.connect(lambda: self._load_named(list(EXAMPLES)[1]))
+        bl = QHBoxLayout()
+        bl.addWidget(b)
+        bl.addWidget(b2)
+        bl.addStretch()
+        g.addLayout(bl, 2, 1)
         g.addWidget(lbl("Your inputs, units and project name are saved on this computer and restored the next "
                         "time AH Coil opens.", "muted", True), 3, 0, 1, 2)
         g.setColumnStretch(1, 1)
@@ -737,6 +766,8 @@ class MainWindow(QMainWindow):
 
     def _spin_changed(self, fid, val):
         self.si[fid] = to_si(FIELDS[fid], self.unit, val)
+        if fid in ("face", "powerIn"):
+            self._apply_visibility()
         if fid in ("elev", "oaDB", "oaWB") and self.si["loc"] != "custom":
             self.si["loc"] = "custom"
             self._sync_cities()
@@ -758,10 +789,33 @@ class MainWindow(QMainWindow):
         self._write_inputs()
         self.timer.start()
 
+    def _example(self, cb):
+        name = cb.currentData()
+        if not name:
+            return
+        self.si = {**DEFAULTS, **EXAMPLES[name]}
+        if "LG" in name and not self.project.text().strip():
+            self.project.setText("LG AK-Q320LC00 rating check at 46 °C")
+        self._write_inputs()
+        self._apply_visibility()
+        self.recalc()
+        cb.setCurrentIndex(0)
+
     def _apply_visibility(self):
         dx = self.si["coilType"] == "dx"
-        vis = {"supV": self.si["flowMode"] == "given", "supDT": self.si["flowMode"] == "dt",
-               "ewt": not dx, "lwt": not dx, "refrigerant": dx, "sst": dx, "tcond": dx}
+        rating = self.si["mode"] == "rating"
+        for title, c in self.section_cards.items():
+            c.setVisible(not (rating and title in ("Room", "Air handler gains"))
+                         and not (not rating and title.startswith("Unit rating")))
+        vis = {"supV": rating or self.si["flowMode"] == "given",
+               "supDT": not rating and self.si["flowMode"] == "dt",
+               "flowMode": not rating, "oaV": not rating, "reheat": not rating, "maxRH": not rating,
+               "adpMin": not rating, "fv": not rating or self.si["face"] <= 0, "loc": not rating,
+               "tcond": dx and not (rating and self.si["powerIn"] > 0),
+               "ewt": not dx, "lwt": not dx, "refrigerant": dx, "sst": dx}
+        self.rows["oaDB"][0].setText("Outdoor (condenser) dry-bulb" if rating else "Outdoor dry-bulb")
+        self.rows["oaWB"][0].setText("Outdoor (condenser) wet-bulb" if rating else "Outdoor wet-bulb (MCWB)")
+        self.rows["supV"][0].setText("Airflow through coil" if rating else "Supply airflow")
         for fid, on in vis.items():
             for x in self.rows[fid]:
                 x.setVisible(on)
@@ -780,6 +834,11 @@ class MainWindow(QMainWindow):
                 b.setChecked(b.text() == u)
         self._write_inputs()
         self.recalc()
+
+    def _load_named(self, name):
+        i = self.example_combo.findData(name)
+        self.example_combo.setCurrentIndex(i)
+        self._example(self.example_combo)
 
     def reset(self):
         self.si = dict(DEFAULTS)
@@ -800,11 +859,21 @@ class MainWindow(QMainWindow):
         coil = "DX coil" if r.dx else "Chilled-water coil"
         self.subtitle.setText(f"{n(tons(r.qt), 1)} TR  ·  {r.inputs['loc'] if r.inputs['loc'] != 'custom' else 'Custom site'}"
                               f"  ·  {coil}  ·  Δh {f.dh(r.dh)}")
+        rating = r.mode == "rating"
+        if rating:
+            name = self.project.text().strip() or "Unit rating check"
+            self.subtitle.setText(f"{name}  ·  {f.T(r.t_on)}/{f.T(r.inputs['onWB'])} entering  ·  "
+                                  f"{f.T(r.inputs['oaDB'])} outdoor  ·  {coil}")
+        self.c_total.title.setText("Rated capacity (gross)" if rating else "Total capacity")
         self.c_total.value.setText(f"{big} {unit}")
-        self.c_total.sub.setText(f"{n(tons(r.qt), 1)} tons of refrigeration")
-        self.c_total.mini.set_data(self._capacity_curve())
+        self.c_total.sub.setText(f"{n(tons(r.qt), 2)} TR gross · {n(tons(r.net), 2)} TR net" if rating
+                                 else f"{n(tons(r.qt), 1)} tons of refrigeration")
+        self.c_total.mini.set_data([s.h for s in r.states] if rating else self._capacity_curve())
+        self.c_total.mini.setToolTip("Enthalpy along the process points" if rating else
+                                     "Coil capacity as outdoor airflow rises from zero to twice the design value")
+        self.c_load.title.setText("Capacity split" if rating else "Coil load sources")
         self.c_split.value.setText(f"{f.Qbig(r.qs)[0]} / {f.Qbig(r.ql)[0]}")
-        self.c_split.sub.setText(f"{unit}  ·  coil SHR {n(r.cshr, 2)} (room {n(r.rshr, 2)})")
+        self.c_split.sub.setText(f"{unit}  ·  coil SHR {n(r.cshr, 2)}" + ("" if r.mode == "rating" else f" (room {n(r.rshr, 2)})"))
         self.c_split.mini.set_data([r.cshr])
         top = max(r.parts, key=lambda x: x[1])
         self.c_load.value.setText(f.Qbig(top[1])[0] + " " + unit)
@@ -841,8 +910,12 @@ class MainWindow(QMainWindow):
         self._fill(self.t_states, head, rows)
         self._fill(self.t_sel, ["Item", "Value"], [list(x) for x in selection_rows(r, f)])
         self.hbars.set_rows(r.parts, f)
-        self.bars_note.setText(f"Sum {f.Q(sum(v for _, v in r.parts))}; the coil total ({f.Q(r.qt)}) is slightly "
-                               "lower because the condensate carries some enthalpy away.")
+        if r.mode == "rating":
+            self.bars_note.setText(f"Net capacity {f.Q(r.net)} ({n(tons(r.net), 2)} TR) = gross {f.Q(r.qt)} less "
+                                   f"fan heat {f.Q(r.fan_kw)}.")
+        else:
+            self.bars_note.setText(f"Sum {f.Q(sum(v for _, v in r.parts))}; the coil total ({f.Q(r.qt)}) is slightly "
+                                   "lower because the condensate carries some enthalpy away.")
         self._save()
 
     def _capacity_curve(self):

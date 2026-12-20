@@ -2,6 +2,20 @@
 
 Desktop software for sizing cooling coils on the psychrometric chart. It works with chilled-water and DX coils, has design-city presets for Saudi Arabia, the Middle East and the USA, and exports PDF and Excel reports that include the psychrometric chart.
 
+## Two modes
+
+- **Size a coil from room loads**: the design workflow below.
+- **Check a unit's rating (catalogue data)**: you enter the entering-air DB/WB, the airflow, the manufacturer's gross total and sensible capacities, the fan heat, the power input and the coil face area. AH Coil plots the coil process, calculates the leaving air, ADP, bypass factor, condensate, net capacity and EER, and checks that the published figures are psychrometrically consistent.
+
+Built-in examples (Design inputs → Examples, or Settings):
+
+| Example | Source | Result |
+|---|---|---|
+| LG AK-Q320LC00, 46 °C outdoor, 9,200 CFM, 80/67 °F entering | LG engineering data book, capacity table (266.4 MBH gross / 196.6 MBH sensible / 39.38 kW) | 22.20 TR gross, 21.42 TR net of 9.39 MBH fan heat; leaving 59.9/57.5 °F; ADP 54.9 °F; BF 0.20; EER 6.76; condensate 29 L/h (LG lists 30.1 L/h) |
+| LG AK-Q320LC00, TÜV T3 test, 29/19 °C entering, 46 °C | TÜV Rheinland report KR232JQ4 001 (251,569 / 231,214 BTU/h, 37.2 kW) | 20.96 TR net; ADP 12.5 °C; BF 0.20; EER 6.76 |
+
+The two LG data sets give the same ADP and bypass factor, which confirms the catalogue and the test describe the same coil. The saturated suction temperature in these examples (7 °C, 44.6 °F) is an assumption, because LG does not publish it. The example reports are in `examples/`.
+
 ## What it does
 
 1. **Design states.** Pick a city, which fills in elevation and the outdoor design dry-bulb and wet-bulb, or enter a custom site. The air pressure and the chart are corrected for elevation.

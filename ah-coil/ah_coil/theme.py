@@ -54,9 +54,13 @@ QToolButton#nav:checked {{ background: rgba(255,255,255,0.16); }}
 QTableWidget {{ background: transparent; border: 0; gridline-color: transparent; font-size: 13px;
   alternate-background-color: rgba(255,255,255,0.03); }}
 QTableWidget::item {{ padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }}
-QHeaderView {{ background: transparent; border: 0; }}
-QHeaderView::section:horizontal, QHeaderView::section {{ background: transparent; color: {MUTED}; border: 0; padding: 6px 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }}
+QHeaderView {{ background-color: transparent; border: 0; }}
+QHeaderView::section:horizontal, QHeaderView::section {{
+  background-color: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #5b3fe0, stop:1 #3f7fe6);
+  color: #ffffff; font-weight: 600; font-size: 12.5px; border: 0; padding: 8px 10px; }}
+QHeaderView::section:horizontal:first {{ border-top-left-radius: 10px; border-bottom-left-radius: 10px; }}
+QHeaderView::section:horizontal:last {{ border-top-right-radius: 10px; border-bottom-right-radius: 10px; }}
+QHeaderView::section:horizontal:only-one {{ border-radius: 10px; }}
 QTableCornerButton::section {{ background: transparent; border: 0; }}
 QScrollArea {{ background: transparent; border: 0; }}
 QScrollArea > QWidget > QWidget {{ background: transparent; }}

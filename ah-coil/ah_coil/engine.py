@@ -43,7 +43,24 @@ DEFAULTS = dict(
     retDT=1.0, fanDT=1.0, fanPos="draw", ewt=6.7, lwt=12.2, adpMin=8.0,
     fv=2.5, maxRH=95.0, reheat="auto", refrigerant="R410A",
     coilType="chw", sst=7.0, tcond=52.0,
+    # unit-rating check (manufacturer data)
+    mode="design", onDB=26.67, onWB=19.44, ratedQt=78.07, ratedQs=57.62, ratedFan=2.75, powerIn=0.0, face=0.0,
 )
+
+# Built-in examples. LG values from the AK-Q320LC00 engineering data book (capacity table, 25RT English,
+# 9,200 CFM, 80 °F DB / 67 °F WB entering, 114.8 °F (46 °C) outdoor; fan heat at 0.4 in.Aq ESP) and the
+# TUV Rheinland report KR232JQ4 001 (T3 condition, net capacity).
+EXAMPLES = {
+    "Jeddah office — design from room loads": {},
+    "LG AK-Q320LC00 — catalogue at 46 °C, 9,200 CFM, 80/67 °F": dict(
+        mode="rating", loc="custom", elev=0.0, oaDB=46.0, oaWB=24.0, onDB=26.667, onWB=19.444,
+        supV=4341.9, ratedQt=78.07, ratedQs=57.62, ratedFan=2.751, powerIn=39.38, face=2.01,
+        coilType="dx", refrigerant="R410A", sst=7.0, tcond=60.0, fanPos="draw"),
+    "LG AK-Q320LC00 — TÜV T3 test 29/19 °C, 46 °C (net)": dict(
+        mode="rating", loc="custom", elev=0.0, oaDB=46.03, oaWB=24.0, onDB=28.98, onWB=18.99,
+        supV=4350.0, ratedQt=73.73, ratedQs=67.76, ratedFan=0.0, powerIn=37.217, face=2.01,
+        coilType="dx", refrigerant="R410A", sst=7.0, tcond=60.0, fanPos="draw"),
+}
 
 REFRIGERANTS = ["R410A", "R32", "R454B", "R407C", "R134a", "R22"]
 DX_APPROACH = 3.0     # minimum ADP above saturated suction temperature, K
@@ -100,6 +117,11 @@ class Result:
     rho: float
     parts: list
     dx: dict | None = None
+    mode: str = "design"
+    fan_kw: float = 0.0
+    net: float | None = None
+    face_vel: float | None = None
+    power: float | None = None
     notes: list = field(default_factory=list)
     checks: list = field(default_factory=list)
 
@@ -130,8 +152,72 @@ def _adp(t1, w1, t2, w2, p):
     return None
 
 
+def _dx(i, qt, adp, power=None):
+    if i["coilType"] != "dx":
+        return None
+    te, tc = i["sst"] + 273.15, max(i["tcond"], i["sst"] + 5) + 273.15
+    if power and power > 0:
+        cop, comp, est = qt / power, power, False
+    else:
+        cop = CARNOT_FRACTION * te / (tc - te)
+        comp, est = qt / cop, True
+    return dict(sst=i["sst"], tcond=tc - 273.15, cop=cop, eer=cop * 3.412, comp=comp, estimated=est,
+                rejection=qt + comp, approach=(adp - i["sst"]) if adp is not None else None,
+                refrigerant=i.get("refrigerant", "R410A"))
+
+
+def calculate_rating(i: dict) -> Result:
+    """Check a manufacturer's coil rating: entering air + airflow + gross total/sensible capacity."""
+    p = ps.pressure_at(i["elev"])
+    notes = []
+    t_on = i["onDB"]
+    w_on = ps.w_from_wb(t_on, min(i["onWB"], t_on), p)
+    vs = max(i["supV"], 1.0)
+    m = vs / 1000 / ps.v_of(t_on, w_on, p)
+    qt = max(i["ratedQt"], 0.01)
+    qs = min(max(i["ratedQs"], 0.0), qt)
+    t_off = t_on - qs / (m * ps.cp_moist(w_on))
+    h_off = ps.h_of(t_on, w_on) - qt / m
+    w_off = (h_off - 1.006 * t_off) / (2501 + 1.86 * t_off)
+    clamp = False
+    if w_off > ps.w_sat(t_off, p):
+        clamp = True
+        w_off = ps.w_sat(t_off, p)
+        notes.append("The rated sensible/total split puts the leaving air above saturation; the data are not "
+                     "consistent with this airflow and entering condition.")
+    w_off = min(w_off, w_on)
+    dry = w_off >= w_on - 1e-7
+    adp = _adp(t_on, w_on, t_off, w_off, p)
+    bf = (t_off - adp) / (t_on - adp) if adp is not None else None
+    fan = max(i["ratedFan"], 0.0)
+    t_sup = t_off + fan / (m * ps.cp_moist(w_off))
+    S = [_state("ret", "Entering coil (return air)", t_on, w_on, p), _state("off", "Off-coil", t_off, w_off, p)]
+    if fan > 0.001:
+        S.append(_state("sup", "Supply (after fan heat)", t_sup, w_off, p))
+    else:
+        S[-1].name += " = supply"
+    for n_, s_ in enumerate(S, 1):
+        s_.no = n_
+    v_coil = m * ps.v_of(t_off, w_off, p)
+    face = i["face"] if i["face"] > 0 else v_coil / max(i["fv"], 0.1)
+    ql = qt - qs
+    cshr = qs / qt
+    return Result(
+        inputs=i, p=p, m=m, moa=0.0, vs=vs, voa=0.0, states=S, qt=qt, qs=qs, ql=ql, adp=adp, bf=bf, reheat=0.0,
+        dry=dry, clamp=clamp, ts=t_sup, t_leave=t_off, t_on=t_on, w_on=w_on, t_off=t_off, w_off=w_off,
+        t_room=t_on, w_room=w_on, rshr=cshr, cshr=cshr, cond=m * max(w_on - w_off, 0), v_coil=v_coil, face=face,
+        water=qt / (4.186 * max(i["lwt"] - i["ewt"], 0.1)), dtw=max(i["lwt"] - i["ewt"], 0.1),
+        dh=ps.h_of(t_on, w_on) - ps.h_of(t_off, w_off), rho=1 / ps.v_of(t_off, w_off, p),
+        parts=[x for x in [("Gross sensible", qs), ("Gross latent", ql), ("Fan heat (deducted)", -fan)]
+               if abs(x[1]) > 0.005],
+        dx=_dx(i, qt, adp, i["powerIn"]), mode="rating", fan_kw=fan, net=qt - fan,
+        face_vel=v_coil / face, power=i["powerIn"] if i["powerIn"] > 0 else None, notes=notes)
+
+
 def calculate(inp: dict) -> Result:
     i = {**DEFAULTS, **inp}
+    if i.get("mode") == "rating":
+        return calculate_rating(i)
     p = ps.pressure_at(i["elev"])
     notes = []
     w_oa = ps.w_from_wb(i["oaDB"], min(i["oaWB"], i["oaDB"]), p)
@@ -230,14 +316,7 @@ def calculate(inp: dict) -> Result:
     ]
     parts = [x for x in parts if abs(x[1]) > 0.005]
 
-    dx = None
-    if i["coilType"] == "dx":
-        te, tc = i["sst"] + 273.15, max(i["tcond"], i["sst"] + 5) + 273.15
-        cop = CARNOT_FRACTION * te / (tc - te)
-        comp = qt / cop
-        dx = dict(sst=i["sst"], tcond=tc - 273.15, cop=cop, eer=cop * 3.412, comp=comp,
-                  rejection=qt + comp, approach=(adp - i["sst"]) if adp is not None else None,
-                  refrigerant=i.get("refrigerant", "R410A"))
+    dx = _dx(i, qt, adp)
 
     r = Result(
         inputs=i, p=p, m=m, moa=moa, vs=vs, voa=moa * v_oa * 1000, states=S,
@@ -247,7 +326,7 @@ def calculate(inp: dict) -> Result:
         cond=m * max(w_on - w_off, 0), v_coil=v_coil, face=v_coil / max(i["fv"], 0.1),
         water=qt / (4.186 * dtw), dtw=dtw,
         dh=ps.h_of(t_on, w_on) - ps.h_of(t_off, w_off), rho=1 / ps.v_of(t_off, w_off, p),
-        parts=parts, dx=dx, notes=notes,
+        parts=parts, dx=dx, net=qt, face_vel=i['fv'], notes=notes,
     )
     return r
 

@@ -11,7 +11,7 @@ from matplotlib.figure import Figure
 from . import __version__
 from .chart import draw_chart
 from .engine import Result, tons
-from .units import FIELDS, Fmt, checks, decimals, label, n, selection_rows, to_disp
+from .units import FIELDS, Fmt, checks, decimals, label, n, selection_rows, site, to_disp
 
 INPUT_LABELS = [
     ("loc", "Design city"), ("elev", "Elevation"), ("oaDB", "Outdoor dry-bulb"), ("oaWB", "Outdoor wet-bulb"),
@@ -22,6 +22,14 @@ INPUT_LABELS = [
     ("lwt", "Chilled water leaving"), ("refrigerant", "Refrigerant"), ("sst", "Saturated suction temp."),
     ("tcond", "Condensing temp."), ("adpMin", "Lowest practical ADP"), ("fv", "Design face velocity"),
     ("maxRH", "Max off-coil RH"), ("reheat", "Reheat"),
+]
+RATING_LABELS = [
+    ("elev", "Elevation"), ("oaDB", "Outdoor (condenser) dry-bulb"), ("oaWB", "Outdoor (condenser) wet-bulb"),
+    ("onDB", "Entering coil dry-bulb"), ("onWB", "Entering coil wet-bulb"), ("supV", "Airflow"),
+    ("ratedQt", "Rated total capacity"), ("ratedQs", "Rated sensible capacity"), ("ratedFan", "Fan heat"),
+    ("powerIn", "Unit power input"), ("face", "Coil face area"), ("coilType", "Coil type"),
+    ("refrigerant", "Refrigerant"), ("sst", "Saturated suction temp."), ("ewt", "Chilled water entering"),
+    ("lwt", "Chilled water leaving"),
 ]
 CHOICES = {"flowMode": {"given": "Given airflow", "dt": "From supply ΔT"},
            "fanPos": {"draw": "Draw-through", "blow": "Blow-through"},
@@ -34,12 +42,13 @@ def input_rows(r: Result, sys: str):
     i = r.inputs
     dx = i["coilType"] == "dx"
     rows = []
-    for k, lab in INPUT_LABELS:
+    labels = RATING_LABELS if r.mode == "rating" else INPUT_LABELS
+    for k, lab in labels:
         if dx and k in ("ewt", "lwt"):
             continue
         if not dx and k in ("refrigerant", "sst", "tcond"):
             continue
-        if k == "supV" and i["flowMode"] != "given" or k == "supDT" and i["flowMode"] != "dt":
+        if r.mode == "design" and (k == "supV" and i["flowMode"] != "given" or k == "supDT" and i["flowMode"] != "dt"):
             continue
         if k in FIELDS:
             kind = FIELDS[k]
@@ -67,6 +76,11 @@ def chart_png(r: Result, sys: str, width_in=10.0, height_in=6.2, dpi=170) -> byt
 
 def headline(r: Result, f: Fmt):
     big, unit = f.Qbig(r.qt)
+    if r.mode == "rating":
+        return [("Rated total (gross)", f"{big} {unit}", f"{n(tons(r.qt), 2)} TR"),
+                ("Net capacity", f"{f.Qbig(r.net)[0]} {unit}", f"{n(tons(r.net), 2)} TR after fan heat"),
+                ("ADP / bypass factor", f"{f.T(r.adp)} / {n(r.bf, 2)}", f"coil SHR {n(r.cshr, 2)}"),
+                ("Leaving coil", f.T(r.t_off) + " DB", f"{f.flow(r.vs)}")]
     return [("Total coil capacity", f"{big} {unit}", f"{n(tons(r.qt), 1)} TR"),
             ("Sensible / latent", f"{f.Qbig(r.qs)[0]} / {f.Qbig(r.ql)[0]} {unit}", f"coil SHR {n(r.cshr, 2)}"),
             ("ADP / bypass factor", f"{f.T(r.adp)} / {n(r.bf, 2)}", f"room SHR {n(r.rshr, 2)}"),
@@ -106,12 +120,12 @@ def export_pdf(path: str, r: Result, sys: str, project: str = "") -> None:
     parts = "".join(f"<tr><td style='padding:3px 6px'>{e(a)}</td><td align='right' style='padding:3px 6px'>"
                     f"{e(f.Q(v))}</td></tr>" for a, v in r.parts)
     today = _dt.date.today().strftime("%d %b %Y")
-    title = e(project) if project else "Cooling coil sizing report"
+    title = e(project) if project else ("Unit rating check" if r.mode == "rating" else "Cooling coil sizing report")
     doc.setHtml(f"""
     <html><body style="font-family:'Segoe UI',Arial,sans-serif;font-size:9pt;color:#101225">
     <table width="100%"><tr><td width="70"><img src="mem:logo.png" width="60" height="60"></td>
       <td><span style="font-size:20pt;font-weight:bold">{title}</span><br>
-      <span style="color:#555b7a">AH Coil {__version__} · {e(r.inputs['loc'])} · {sys} units · {today}</span></td></tr></table>
+      <span style="color:#555b7a">AH Coil {__version__} · {e(site(r))} · {sys} units · {today}</span></td></tr></table>
     <br><table width="100%" cellspacing="4"><tr>{cards}</tr></table>
     <h3>Psychrometric chart</h3>
     <img src="mem:chart.png" width="690">
@@ -119,7 +133,7 @@ def export_pdf(path: str, r: Result, sys: str, project: str = "") -> None:
     <table width="100%" cellspacing="0">{st}</table>
     <h3>Design inputs</h3><table width="100%" cellspacing="0">{kv(input_rows(r, sys))}</table>
     <h3>Coil selection data</h3><table width="100%" cellspacing="0">{kv(selection_rows(r, f))}</table>
-    <h3>Coil load breakdown</h3><table width="60%" cellspacing="0">{parts}</table>
+    <h3>{'Capacity breakdown' if r.mode == 'rating' else 'Coil load breakdown'}</h3><table width="60%" cellspacing="0">{parts}</table>
     <h3>Design checks</h3><table width="100%" cellspacing="0">{ck}</table>
     <p style="color:#555b7a;font-size:8pt">Properties from ASHRAE Fundamentals equations, corrected for site elevation.
     City design conditions are approximate 0.4% values; confirm with ASHRAE climatic data or local code.
@@ -157,9 +171,9 @@ def export_excel(path: str, r: Result, sys: str, project: str = "") -> None:
     # Summary
     ws = wb.active
     ws.title = "Summary"
-    ws["A1"] = project or "Cooling coil sizing report"
+    ws["A1"] = project or ("Unit rating check" if r.mode == "rating" else "Cooling coil sizing report")
     ws["A1"].font = Font(bold=True, size=18)
-    ws["A2"] = f"AH Coil {__version__} · {r.inputs['loc']} · {sys} units · {_dt.date.today():%d %b %Y}"
+    ws["A2"] = f"AH Coil {__version__} · {site(r)} · {sys} units · {_dt.date.today():%d %b %Y}"
     ws["A2"].font = Font(color="555B7A")
     row = 4
     for a, b, c in headline(r, f):
@@ -232,7 +246,7 @@ def export_excel(path: str, r: Result, sys: str, project: str = "") -> None:
     lb.cell(row=last + 1, column=2, value=round(r.qt if sys == "SI" else r.qt * 3.41214, 2)).font = Font(bold=True)
     bc = BarChart()
     bc.type = "bar"
-    bc.title = "Where the coil load comes from"
+    bc.title = "Capacity breakdown" if r.mode == "rating" else "Where the coil load comes from"
     bc.y_axis.title = qu
     bc.legend = None
     bc.add_data(Reference(lb, min_col=2, min_row=1, max_row=last), titles_from_data=True)

@@ -116,7 +116,7 @@ def draw_chart(fig: Figure, r: Result, sys: str = "SI", theme: str = "dark",  # 
                     solid_capstyle="round")
 
     # room SHR line from the room point to saturation
-    if r.t_room - r.ts > 0.01:
+    if r.mode == "design" and r.t_room - r.ts > 0.01:
         sl = (r.w_room - r.w_off) / (r.t_room - r.ts)
         g = lambda t: r.w_room + sl * (t - r.t_room) - ps.w_sat(t, P)  # noqa: E731
         tend = r.ts - 6
@@ -130,7 +130,7 @@ def draw_chart(fig: Figure, r: Result, sys: str = "SI", theme: str = "dark",  # 
         ax.plot([X(r.t_room), X(tend)], [Y(r.w_room), Y(r.w_room + sl * (tend - r.t_room))],
                 color=th["room"], lw=1.2, ls=(0, (1.5, 3)), zorder=4)
     ret = S.get("ret") or S.get("room")
-    mix, onc, off = S.get("mix"), S.get("fan") or S.get("mix"), S.get("off")
+    mix, onc, off = S.get("mix"), S.get("fan") or S.get("mix") or S.get("ret"), S.get("off")
     seg(S.get("oa"), mix, th["oa"])
     seg(ret, mix, th["room"])
     seg(S.get("room"), S.get("ret"), th["room"])

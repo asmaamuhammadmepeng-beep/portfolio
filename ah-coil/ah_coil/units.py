@@ -13,6 +13,8 @@ U = {
     "L": {"SI": ("m", lambda x: x, lambda x: x), "IP": ("ft", lambda x: x * 3.28084, lambda x: x / 3.28084)},
     "vel": {"SI": ("m/s", lambda x: x, lambda x: x), "IP": ("fpm", lambda x: x * 196.85, lambda x: x / 196.85)},
     "p": {"SI": ("%", lambda x: x, lambda x: x), "IP": ("%", lambda x: x, lambda x: x)},
+    "A": {"SI": ("m²", lambda x: x, lambda x: x), "IP": ("ft²", lambda x: x * 10.7639, lambda x: x / 10.7639)},
+    "kW": {"SI": ("kW", lambda x: x, lambda x: x), "IP": ("kW", lambda x: x, lambda x: x)},
 }
 
 # input id -> kind
@@ -20,6 +22,7 @@ FIELDS = {
     "elev": "L", "oaDB": "T", "oaWB": "T", "rmDB": "T", "rmRH": "p", "qs": "Q", "ql": "Q",
     "supV": "V", "supDT": "dT", "oaV": "V", "retDT": "dT", "fanDT": "dT", "ewt": "T",
     "lwt": "T", "adpMin": "T", "fv": "vel", "maxRH": "p", "sst": "T", "tcond": "T",
+    "onDB": "T", "onWB": "T", "ratedQt": "Q", "ratedQs": "Q", "ratedFan": "Q", "powerIn": "kW", "face": "A",
 }
 
 
@@ -38,6 +41,8 @@ def to_si(kind, sys, x):
 def decimals(kind, sys):
     if kind in ("V", "L") or (sys == "IP" and kind in ("Q", "vel")):
         return 0
+    if kind in ("A", "kW"):
+        return 2
     return 1
 
 
@@ -95,7 +100,50 @@ class Fmt:
         return f"{n(to_disp('vel', self.sys, v), 1 if self.sys == 'SI' else 0)} {label('vel', self.sys)}"
 
 
+def site(r: Result) -> str:
+    loc = r.inputs["loc"]
+    return "Custom site" if loc == "custom" else loc
+
+
+def rating_rows(r: Result, f: Fmt):
+    i = r.inputs
+    rows = [
+        ("Barometric pressure", f.P(r.p)),
+        ("Airflow", f.flow(r.vs)),
+        ("Dry-air mass flow", f"{n(r.m, 3)} kg/s" if f.sys == "SI" else f"{n(r.m * 7936.64, 0)} lb/h"),
+        ("Entering coil", f"{f.T(r.t_on)} DB / {f.T(ps.wb_of(r.t_on, r.w_on, r.p))} WB"),
+        ("Leaving coil (calculated)", f"{f.T(r.t_off)} DB / {f.T(ps.wb_of(r.t_off, r.w_off, r.p))} WB · "
+                                      f"{n(ps.rh_of(r.t_off, r.w_off, r.p) * 100, 0)}% RH"),
+        ("Enthalpy drop Δh", f.dh(r.dh)),
+        ("Rated total capacity", f"{f.Q(r.qt)} · {n(tons(r.qt), 2)} TR"),
+        ("Rated sensible capacity", f.Q(r.qs)),
+        ("Latent capacity", f.Q(r.ql)),
+        ("Coil SHR", n(r.cshr, 2)),
+        ("Fan heat deducted", f.Q(r.fan_kw) if r.fan_kw else "none (rating is net)"),
+        ("Net capacity", f"{f.Q(r.net)} · {n(tons(r.net), 2)} TR"),
+        ("Supply temperature", f.T(r.ts)),
+        ("Apparatus dew point / bypass factor", f"{f.T(r.adp)} / {n(r.bf, 3)}"),
+        ("Condensate", f.cond(r.cond)),
+        ("Coil face area / velocity", f"{f.area(r.face)} · {f.vel(r.face_vel)}"),
+    ]
+    if r.dx:
+        d = r.dx
+        rows += [("Refrigerant", d["refrigerant"]),
+                 ("Power input", f"{n(d['comp'], 2)} kW" + (" (estimated)" if d["estimated"] else "")),
+                 ("EER / COP (gross)", f"{n(d['eer'], 2)} Btu/Wh / {n(d['cop'], 2)}"),
+                 ("EER (net of fan heat)", f"{n(r.net * 3.412 / d['comp'], 2)} Btu/Wh"),
+                 ("Condenser heat rejection", f.Q(d["rejection"])),
+                 ("ADP − suction approach", f"{f.dT(d['approach'])} at {f.T(d['sst'])} suction"
+                  if d["approach"] is not None else "—")]
+    else:
+        rows.append(("Chilled water flow", f"{f.water(r.water)} at {f.dT(r.dtw)}"))
+    rows.append(("Condenser / outdoor ambient", f"{f.T(i['oaDB'])} DB / {f.T(i['oaWB'])} WB"))
+    return rows
+
+
 def selection_rows(r: Result, f: Fmt):
+    if r.mode == "rating":
+        return rating_rows(r, f)
     i = r.inputs
     rule = (f"{n(1.2 * r.vs / 1000 * r.dh, 1)} kW" if f.sys == "SI"
             else f"{n(4.5 * r.vs * 2.11888 * r.dh / 2.326, 0)} BTU/h")
@@ -119,7 +167,8 @@ def selection_rows(r: Result, f: Fmt):
             ("Refrigerant", r.dx["refrigerant"]),
             ("Saturated suction / condensing", f"{f.T(r.dx['sst'])} / {f.T(r.dx['tcond'])}"),
             ("ADP − suction approach", f.dT(r.dx["approach"]) if r.dx["approach"] is not None else "—"),
-            ("Est. compressor power", f"{f.Q(r.dx['comp'])} (COP {n(r.dx['cop'], 2)}, EER {n(r.dx['eer'], 1)})"),
+            ("Compressor power" + (" (est.)" if r.dx["estimated"] else ""),
+             f"{f.Q(r.dx['comp'])} (COP {n(r.dx['cop'], 2)}, EER {n(r.dx['eer'], 1)})"),
             ("Est. condenser heat rejection", f.Q(r.dx["rejection"]))]),
         ("Airflow through coil", f.flow(r.v_coil * 1000)),
         ("Required face area", f"{f.area(r.face)} at {f.vel(i['fv'])}"),
@@ -130,6 +179,8 @@ def checks(r: Result, f: Fmt):
     """List of (level, text); level in ok / warn / bad / info."""
     i = r.inputs
     C = []
+    if r.mode == "rating":
+        return rating_checks(r, f)
     if r.clamp:
         C.append(("bad", f"The supply point from these loads sits above {n(i['maxRH'], 0)}% RH, so no coil can "
                          f"deliver it. Off-coil is capped at {n(i['maxRH'], 0)}% RH, which over-dries the room. "
@@ -173,7 +224,7 @@ def checks(r: Result, f: Fmt):
               f"Face velocity {f.vel(fv)}: " +
               ("above about 2.5 m/s (500 fpm), condensate can be carried off the fins."
                if fv > 2.5 else "at or below 2.5 m/s (500 fpm), condensate carryover is unlikely.")))
-    if r.dx:
+    if r.dx and r.dx["estimated"]:
         C.append(("info", f"DX compressor power and heat rejection are estimates (COP at 45% of Carnot between "
                           f"{f.T(r.dx['sst'])} suction and {f.T(r.dx['tcond'])} condensing). Confirm with the "
                           f"manufacturer's {r.dx['refrigerant']} selection data."))
@@ -192,8 +243,57 @@ def checks(r: Result, f: Fmt):
     return C
 
 
+def rating_checks(r: Result, f: Fmt):
+    i = r.inputs
+    C = []
+    rh = ps.rh_of(r.t_off, r.w_off, r.p) * 100
+    if r.clamp:
+        C.append(("bad", "The rated total/sensible split is not physically possible at this airflow: the leaving "
+                         "air would be supersaturated. Check the airflow and entering condition of the rating."))
+    elif rh > 98:
+        C.append(("warn", f"Leaving air is {n(rh, 0)}% RH, at the edge of saturation."))
+    else:
+        C.append(("ok", f"Rated capacities are psychrometrically consistent: leaving air {f.T(r.t_off)} DB at "
+                        f"{n(rh, 0)}% RH."))
+    if r.adp is None:
+        C.append(("bad", "The coil line does not reach saturation, so the rating has no apparatus dew point."))
+    elif r.dx:
+        a = r.dx["approach"]
+        C.append(("ok" if a >= 3 else "warn",
+                  f"ADP {f.T(r.adp)} is {f.dT(a)} above the {f.T(i['sst'])} saturated suction temperature "
+                  f"({'reasonable' if a >= 3 else 'tight'} for a DX coil; about 3 K / 5 °F or more is typical)."))
+    else:
+        C.append(("ok" if r.adp >= i["ewt"] + 1 else "warn",
+                  f"ADP {f.T(r.adp)} is {f.dT(r.adp - i['ewt'])} above the entering chilled water."))
+    if r.bf is not None:
+        C.append(("ok" if 0.03 <= r.bf <= 0.3 else "warn",
+                  f"Bypass factor {n(r.bf, 3)} (contact factor {n(1 - r.bf, 3)}); typical coils run about "
+                  "0.05–0.20, shallow or high-velocity coils toward the top of that range."))
+    C.append(("info", f"Coil SHR {n(r.cshr, 2)}: latent capacity {f.Q(r.ql)}, condensate {f.cond(r.cond)}."
+              + (" The coil runs dry at this entering condition." if r.dry else "")))
+    fv = r.face_vel
+    C.append(("bad" if fv > 2.75 else "warn" if fv > 2.5 else "ok",
+              f"Face velocity {f.vel(fv)} on {f.area(r.face)}: " +
+              ("above about 2.5 m/s (500 fpm), check condensate carryover."
+               if fv > 2.5 else "within 2.5 m/s (500 fpm), condensate carryover is unlikely.")))
+    if r.dx:
+        if r.dx["estimated"]:
+            C.append(("info", "No power input given: EER and heat rejection are estimates (45% of Carnot)."))
+        else:
+            C.append(("info", f"Gross EER {n(r.dx['eer'], 2)} and net EER {n(r.net * 3.412 / r.dx['comp'], 2)} "
+                              f"Btu/Wh from the stated power input of {n(r.dx['comp'], 2)} kW at "
+                              f"{f.T(i['oaDB'])} outdoor."))
+    if r.fan_kw:
+        C.append(("info", f"Net capacity {f.Q(r.net)} ({n(tons(r.net), 2)} TR) = rated gross capacity less "
+                          f"{f.Q(r.fan_kw)} supply fan heat."))
+    for t in r.notes:
+        C.append(("warn", t))
+    return C
+
+
 def report_text(r: Result, f: Fmt) -> str:
-    lines = [f"AH Coil — cooling coil sizing — {r.inputs['loc']} ({f.sys})", "", "State points:"]
+    title = "unit rating check" if r.mode == "rating" else "cooling coil sizing"
+    lines = [f"AH Coil — {title} — {site(r)} ({f.sys})", "", "State points:"]
     for s in r.states:
         lines.append(f"{s.no}. {s.name}: DB {f.T(s.t)}, WB {f.T(s.wb)}, RH {n(s.rh * 100, 0)}%, "
                      f"W {f.W(s.w)}, h {f.h(s.t, s.w)}")
